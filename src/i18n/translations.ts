@@ -73,17 +73,34 @@ export const translations = {
 		personal: {
 			pretitle: 'Fuori dal codice',
 			title: 'PERSONAL',
-			description:
-				'Quando non scrivo codice: fotografie, pensieri e tutto quello che non sta in un repository. Un angolo più personale del sito.',
 			meta_title: 'Personal | Stefano Bichicchi',
 			meta_description:
 				'Fotografie, pensieri e progetti personali di Stefano Bichicchi: il lato fuori dal codice di un Full Stack Developer.',
+			tabs: {
+				label: 'Sezioni della pagina',
+				photos: 'Immagini',
+				books: 'Documenti',
+				blog: 'Registri',
+				items: '{n} file'
+			},
 			photos: {
 				pretitle: 'Portfolio foto',
 				title: 'SCATTI',
 				empty_title: 'Foto in arrivo',
 				empty_text:
 					'Sto selezionando gli scatti da pubblicare qui. Torna a trovarmi: questa sezione prenderà vita presto.'
+			},
+			books: {
+				pretitle: 'Libreria',
+				title: 'LIBRI LETTI',
+				filter_label: 'Filtra per anno di lettura',
+				filter_all: 'Tutti',
+				filter_undated: 'Senza data',
+				file_label: 'File dati',
+				author_label: 'Autore',
+				read_label: 'Letto',
+				empty_title: 'Scaffale vuoto — per ora',
+				empty_text: 'Sto raccogliendo i libri che ho letto. Presto li troverai qui.'
 			},
 			blog: {
 				pretitle: 'Blog',
@@ -166,17 +183,34 @@ export const translations = {
 		personal: {
 			pretitle: 'Beyond the code',
 			title: 'PERSONAL',
-			description:
-				"When I'm not writing code: photographs, thoughts, and everything that doesn't fit in a repository. A more personal corner of the site.",
 			meta_title: 'Personal | Stefano Bichicchi',
 			meta_description:
 				'Photographs, thoughts, and personal projects by Stefano Bichicchi: the beyond-the-code side of a Full Stack Developer.',
+			tabs: {
+				label: 'Page sections',
+				photos: 'Images',
+				books: 'Documents',
+				blog: 'Logs',
+				items: '{n} files'
+			},
 			photos: {
 				pretitle: 'Photo portfolio',
 				title: 'SHOTS',
 				empty_title: 'Photos coming soon',
 				empty_text:
 					"I'm selecting the shots to publish here. Check back soon: this section will come to life shortly."
+			},
+			books: {
+				pretitle: 'Library',
+				title: 'BOOKS READ',
+				filter_label: 'Filter by year read',
+				filter_all: 'All',
+				filter_undated: 'Undated',
+				file_label: 'Data file',
+				author_label: 'Author',
+				read_label: 'Read',
+				empty_title: 'Empty shelf — for now',
+				empty_text: "I'm collecting the books I've read. You'll find them here soon."
 			},
 			blog: {
 				pretitle: 'Blog',

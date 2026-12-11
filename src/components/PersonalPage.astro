@@ -3,6 +3,9 @@ import type { ImageMetadata } from 'astro';
 import { getImage, Picture } from 'astro:assets';
 import { photoCategories, type Photo } from '../data/photos';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import BooksSection from './BooksSection.astro';
+import PersonalTabs from './PersonalTabs.astro';
+import { books } from '../data/books';
 import { translations, type Locale } from '../i18n/translations';
 
 const locale = (Astro.currentLocale ?? 'it') as Locale;
@@ -52,6 +55,16 @@ const resolvedCategories = (
 ).filter((category) => category.photos.length > 0);
 
 const hasPhotos = resolvedCategories.length > 0;
+const photoCount = resolvedCategories.reduce(
+	(total, category) => total + category.photos.length,
+	0
+);
+
+const tabs = [
+	{ id: 'photos' as const, count: photoCount },
+	{ id: 'books' as const, count: books.length },
+	...(blogEnabled ? [{ id: 'blog' as const, count: 0 }] : [])
+];
 ---
 
 <BaseLayout locale={locale} title={t.personal.meta_title} description={t.personal.meta_description}>
@@ -67,121 +80,132 @@ const hasPhotos = resolvedCategories.length > 0;
 					{t.personal.title}
 				</span>
 			</h1>
-			<p class="mt-4 max-w-2xl text-lg leading-relaxed text-[var(--color-muted)]">
-				{t.personal.description}
-			</p>
 		</div>
 	</section>
+
+	<!-- Section tabs (menu tiles); without JS they are hidden and every panel is shown -->
+	<PersonalTabs locale={locale} tabs={tabs} />
 
 	<!-- Photo portfolio -->
-	<section id="photos" class="scroll-mt-4 border-b border-[var(--color-border)]">
-		<div class="mx-auto max-w-7xl px-6 py-20">
-			<div class="mb-12 flex items-end justify-between">
-				<div>
-					<p class="hud-label hud-prefix mb-2" data-scramble>
-						{t.personal.photos.pretitle}
-					</p>
-					<h2 class="text-4xl font-black md:text-5xl" data-scramble>
-						{t.personal.photos.title}
-					</h2>
-				</div>
-				<div class="neon-rule mb-3 ml-8 hidden flex-1 md:block"></div>
-			</div>
-
-			{hasPhotos ? (
-				<div class="space-y-12">
-					{resolvedCategories.map((category, categoryIndex) => (
-						<div id={`photos-${category.id}`} class="scroll-mt-4">
-							<!-- Category header -->
-							<div class="mb-6 flex items-center gap-4">
-								<h3 class="neon-text font-mono text-lg font-bold tracking-wider uppercase">
-									{category.label[locale]}
-								</h3>
-								<span class="tag">{category.photos.length}</span>
-								<div class="neon-rule flex-1"></div>
-							</div>
-
-							<div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-								{category.photos.map((photo, photoIndex) => (
-									<button
-										type="button"
-										data-photo
-										data-full={photo.fullSrc}
-										data-caption={photo.alt[locale]}
-										data-meta={photo.meta}
-										class="group cyber-panel hover-neon block w-full cursor-pointer p-0 text-left"
-										aria-label={photo.alt[locale]}
-									>
-										<Picture
-											src={photo.image}
-											alt={photo.alt[locale]}
-											formats={['avif']}
-											fallbackFormat="webp"
-											widths={THUMB_WIDTHS}
-											sizes={THUMB_SIZES}
-											quality={75}
-											loading={categoryIndex === 0 && photoIndex < EAGER_PHOTOS ? 'eager' : 'lazy'}
-											fetchpriority={
-												categoryIndex === 0 && photoIndex < EAGER_PHOTOS ? 'high' : 'auto'
-											}
-											decoding="async"
-											pictureAttributes={{ class: 'block' }}
-											class="aspect-square w-full object-cover transition-[filter] duration-300 group-hover:saturate-125"
-										/>
-										{photo.meta && (
-											<div class="flex items-center justify-between border-t border-[var(--color-border)] px-3 py-2 text-[var(--color-muted)] transition-colors group-hover:text-[var(--color-accent-alt)]">
-												<span class="font-mono text-xs font-bold tracking-wider uppercase">
-													{photo.meta}
-												</span>
-												<span
-													class="font-mono text-xs opacity-0 transition-opacity group-hover:opacity-100"
-													aria-hidden="true"
-												>
-													↗
-												</span>
-											</div>
-										)}
-									</button>
-								))}
-							</div>
-						</div>
-					))}
-				</div>
-			) : (
-				<div class="cyber-panel p-12 text-center">
-					<p class="font-mono text-xl font-bold uppercase">{t.personal.photos.empty_title}</p>
-					<p class="mx-auto mt-2 max-w-md text-[var(--color-muted)]">
-						{t.personal.photos.empty_text}
-					</p>
-				</div>
-			)}
-		</div>
-	</section>
-
-	<!-- Blog (hidden until PUBLIC_BLOG_ENABLED=true) -->
-	{blogEnabled && (
-		<section id="blog" class="scroll-mt-4 border-b border-[var(--color-border)]">
+	<div id="panel-photos" role="tabpanel" data-tab-panel="photos" aria-labelledby="tab-photos">
+		<section id="photos" class="scroll-mt-4 border-b border-[var(--color-border)]">
 			<div class="mx-auto max-w-7xl px-6 py-20">
 				<div class="mb-12 flex items-end justify-between">
 					<div>
 						<p class="hud-label hud-prefix mb-2" data-scramble>
-							{t.personal.blog.pretitle}
+							{t.personal.photos.pretitle}
 						</p>
 						<h2 class="text-4xl font-black md:text-5xl" data-scramble>
-							{t.personal.blog.title}
+							{t.personal.photos.title}
 						</h2>
 					</div>
-					<div class="neon-rule mb-3 ml-8 hidden flex-1 md:block" />
+					<div class="neon-rule mb-3 ml-8 hidden flex-1 md:block"></div>
 				</div>
 
-				<div class="cyber-panel p-12 text-center">
-					<p class="font-mono text-xl font-bold uppercase">{t.personal.blog.empty_title}</p>
-					<p class="mx-auto mt-2 max-w-md text-[var(--color-muted)]">
-						{t.personal.blog.empty_text}
-					</p>
-				</div>
+				{hasPhotos ? (
+					<div class="space-y-12">
+						{resolvedCategories.map((category, categoryIndex) => (
+							<div id={`photos-${category.id}`} class="scroll-mt-4">
+								<!-- Category header -->
+								<div class="mb-6 flex items-center gap-4">
+									<h3 class="neon-text font-mono text-lg font-bold tracking-wider uppercase">
+										{category.label[locale]}
+									</h3>
+									<span class="tag">{category.photos.length}</span>
+									<div class="neon-rule flex-1"></div>
+								</div>
+
+								<div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+									{category.photos.map((photo, photoIndex) => (
+										<button
+											type="button"
+											data-photo
+											data-full={photo.fullSrc}
+											data-caption={photo.alt[locale]}
+											data-meta={photo.meta}
+											class="group cyber-panel hover-neon block w-full cursor-pointer p-0 text-left"
+											aria-label={photo.alt[locale]}
+										>
+											<Picture
+												src={photo.image}
+												alt={photo.alt[locale]}
+												formats={['avif']}
+												fallbackFormat="webp"
+												widths={THUMB_WIDTHS}
+												sizes={THUMB_SIZES}
+												quality={75}
+												loading={
+													categoryIndex === 0 && photoIndex < EAGER_PHOTOS ? 'eager' : 'lazy'
+												}
+												fetchpriority={
+													categoryIndex === 0 && photoIndex < EAGER_PHOTOS ? 'high' : 'auto'
+												}
+												decoding="async"
+												pictureAttributes={{ class: 'block' }}
+												class="aspect-square w-full object-cover transition-[filter] duration-300 group-hover:saturate-125"
+											/>
+											{photo.meta && (
+												<div class="flex items-center justify-between border-t border-[var(--color-border)] px-3 py-2 text-[var(--color-muted)] transition-colors group-hover:text-[var(--color-accent-alt)]">
+													<span class="font-mono text-xs font-bold tracking-wider uppercase">
+														{photo.meta}
+													</span>
+													<span
+														class="font-mono text-xs opacity-0 transition-opacity group-hover:opacity-100"
+														aria-hidden="true"
+													>
+														↗
+													</span>
+												</div>
+											)}
+										</button>
+									))}
+								</div>
+							</div>
+						))}
+					</div>
+				) : (
+					<div class="cyber-panel p-12 text-center">
+						<p class="font-mono text-xl font-bold uppercase">{t.personal.photos.empty_title}</p>
+						<p class="mx-auto mt-2 max-w-md text-[var(--color-muted)]">
+							{t.personal.photos.empty_text}
+						</p>
+					</div>
+				)}
 			</div>
 		</section>
+	</div>
+
+	<!-- Books read -->
+	<div id="panel-books" role="tabpanel" data-tab-panel="books" aria-labelledby="tab-books">
+		<BooksSection locale={locale} />
+	</div>
+
+	<!-- Blog (hidden until PUBLIC_BLOG_ENABLED=true) -->
+	{blogEnabled && (
+		<div id="panel-blog" role="tabpanel" data-tab-panel="blog" aria-labelledby="tab-blog">
+			<section id="blog" class="scroll-mt-4 border-b border-[var(--color-border)]">
+				<div class="mx-auto max-w-7xl px-6 py-20">
+					<div class="mb-12 flex items-end justify-between">
+						<div>
+							<p class="hud-label hud-prefix mb-2" data-scramble>
+								{t.personal.blog.pretitle}
+							</p>
+							<h2 class="text-4xl font-black md:text-5xl" data-scramble>
+								{t.personal.blog.title}
+							</h2>
+						</div>
+						<div class="neon-rule mb-3 ml-8 hidden flex-1 md:block" />
+					</div>
+
+					<div class="cyber-panel p-12 text-center">
+						<p class="font-mono text-xl font-bold uppercase">{t.personal.blog.empty_title}</p>
+						<p class="mx-auto mt-2 max-w-md text-[var(--color-muted)]">
+							{t.personal.blog.empty_text}
+						</p>
+					</div>
+				</div>
+			</section>
+		</div>
 	)}
 
 	<!-- Photo lightbox -->

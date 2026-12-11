@@ -1,0 +1,283 @@
+---
+import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
+import { books, type Book } from '../data/books';
+import { translations, type Locale } from '../i18n/translations';
+
+interface Props {
+	locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = translations[locale];
+
+// Optional local overrides in src/assets/books/
+const coverFiles = import.meta.glob<{ default: ImageMetadata }>(
+	'../assets/books/*.{jpg,jpeg,png,webp,avif}',
+	{ eager: true }
+);
+
+// Covers are shown at 80px wide: 1x and 2x variants
+const COVER_WIDTHS = [80, 160];
+const COVER_SIZES = '80px';
+
+const openLibraryCover = (isbn: string) =>
+	`https://covers.openlibrary.org/b/isbn/${isbn.replace(/[^0-9X]/gi, '')}-L.jpg?default=false`;
+
+// Resolve the cover at build time (the page is prerendered): local file, then the
+// book's own coverUrl, then Open Library. Any failure falls back to the typographic
+// placeholder instead of breaking the build.
+const optimize = async (src: ImageMetadata | string) => {
+	const base = typeof src === 'string' ? { src, inferSize: true } : { src };
+	const [avif, webp] = await Promise.all([
+		getImage({ ...base, widths: COVER_WIDTHS, format: 'avif', quality: 70 }),
+		getImage({ ...base, widths: COVER_WIDTHS, format: 'webp', quality: 75 })
+	]);
+	return { avif: avif.srcSet.attribute, webp: webp.srcSet.attribute, fallback: webp.src };
+};
+
+const resolveCover = async (book: Book) => {
+	const local = book.cover ? coverFiles[`../assets/books/${book.cover}`]?.default : undefined;
+	if (book.cover && !local) {
+		console.warn(`[books] Cover file not found in src/assets/books/: ${book.cover}`);
+	}
+	const candidates = [local, book.coverUrl, book.isbn ? openLibraryCover(book.isbn) : undefined];
+	for (const src of candidates) {
+		if (!src) continue;
+		try {
+			return await optimize(src);
+		} catch (error) {
+			console.warn(`[books] Cover failed for "${book.title}":`, (error as Error).message);
+		}
+	}
+	return null;
+};
+
+const resolvedBooks = (
+	await Promise.all(books.map(async (book) => ({ ...book, coverImage: await resolveCover(book) })))
+)
+	// Stable sort: newest year first, undated last, array order inside the same group
+	.sort((a, b) => (b.year ?? 0) - (a.year ?? 0));
+
+const years = [
+	...new Set(resolvedBooks.map((book) => book.year).filter((year): year is number => !!year))
+];
+const undatedCount = resolvedBooks.filter((book) => !book.year).length;
+const hasBooks = resolvedBooks.length > 0;
+
+// Decorative file id (e.g. 0x3F2A), stable per book
+const fileId = (book: Book) => {
+	let hash = 0;
+	for (const char of book.isbn ?? book.title) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+	return `0x${(hash & 0xffff).toString(16).toUpperCase().padStart(4, '0')}`;
+};
+---
+
+<section id="books" class="scroll-mt-4 border-b border-[var(--color-border)]">
+	<div class="mx-auto max-w-7xl px-6 py-20">
+		<div class="mb-12 flex items-end justify-between">
+			<div>
+				<p class="hud-label hud-prefix mb-2" data-scramble>
+					{t.personal.books.pretitle}
+				</p>
+				<h2 class="text-4xl font-black md:text-5xl" data-scramble>
+					{t.personal.books.title}
+				</h2>
+			</div>
+			<div class="neon-rule mb-3 ml-8 hidden flex-1 md:block"></div>
+		</div>
+
+		{hasBooks ? (
+			<>
+				{years.length + (undatedCount > 0 ? 1 : 0) > 1 && (
+					<div
+						role="group"
+						aria-label={t.personal.books.filter_label}
+						class="mb-8 flex flex-wrap items-center gap-3"
+					>
+						<button
+							type="button"
+							class="btn-cyber px-4 py-1 text-sm"
+							data-book-filter="all"
+							aria-pressed="true"
+						>
+							{t.personal.books.filter_all}
+							<span class="ml-1 opacity-70">{resolvedBooks.length}</span>
+						</button>
+						{years.map((year) => (
+							<button
+								type="button"
+								class="btn-cyber px-4 py-1 text-sm"
+								data-book-filter={String(year)}
+								aria-pressed="false"
+							>
+								{year}
+								<span class="ml-1 opacity-70">
+									{resolvedBooks.filter((book) => book.year === year).length}
+								</span>
+							</button>
+						))}
+						{undatedCount > 0 && (
+							<button
+								type="button"
+								class="btn-cyber px-4 py-1 text-sm"
+								data-book-filter="undated"
+								aria-pressed="false"
+							>
+								{t.personal.books.filter_undated}
+								<span class="ml-1 opacity-70">{undatedCount}</span>
+							</button>
+						)}
+					</div>
+				)}
+
+				<ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" role="list">
+					{resolvedBooks.map((book, index) => (
+						<li
+							data-book
+							data-year={book.year ? String(book.year) : 'undated'}
+							class="data-file group min-w-0"
+						>
+							<div
+								class="data-file-bar flex items-center justify-between px-3 py-1 font-mono text-xs font-bold tracking-widest uppercase"
+								aria-hidden="true"
+							>
+								<span>◆ {t.personal.books.file_label}</span>
+								<span class="opacity-70">{fileId(book)}</span>
+							</div>
+
+							<div class="flex gap-4 p-3">
+								{book.coverImage ? (
+									<picture class="data-file-cover block w-20 shrink-0">
+										<source type="image/avif" srcset={book.coverImage.avif} sizes={COVER_SIZES} />
+										<img
+											src={book.coverImage.fallback}
+											srcset={book.coverImage.webp}
+											sizes={COVER_SIZES}
+											alt=""
+											width="80"
+											height="120"
+											loading={index < 6 ? 'eager' : 'lazy'}
+											decoding="async"
+											class="aspect-[2/3] w-20 object-cover"
+										/>
+									</picture>
+								) : (
+									<div
+										aria-hidden="true"
+										class="data-file-cover book-placeholder flex aspect-[2/3] w-20 shrink-0 items-end overflow-hidden p-1.5"
+									>
+										<span class="neon-text font-display line-clamp-6 text-xs leading-tight font-black [overflow-wrap:anywhere] uppercase">
+											{book.title}
+										</span>
+									</div>
+								)}
+
+								<div class="flex min-w-0 flex-1 flex-col">
+									<h3 class="data-file-title font-mono text-sm leading-snug font-bold tracking-wider [overflow-wrap:anywhere] uppercase">
+										{book.title}
+									</h3>
+									<dl class="mt-auto space-y-1 pt-3 font-mono text-xs tracking-wider uppercase">
+										{book.author && (
+											<div class="flex gap-2">
+												<dt class="shrink-0 text-[var(--color-muted)]">
+													{t.personal.books.author_label}
+												</dt>
+												<dd class="min-w-0 text-[var(--color-fg)]">{book.author}</dd>
+											</div>
+										)}
+										{book.year && (
+											<div class="flex gap-2">
+												<dt class="shrink-0 text-[var(--color-muted)]">
+													{t.personal.books.read_label}
+												</dt>
+												<dd class="text-[var(--color-accent-alt)]">{book.year}</dd>
+											</div>
+										)}
+									</dl>
+								</div>
+							</div>
+						</li>
+					))}
+				</ul>
+			</>
+		) : (
+			<div class="cyber-panel p-12 text-center">
+				<p class="font-mono text-xl font-bold uppercase">{t.personal.books.empty_title}</p>
+				<p class="mx-auto mt-2 max-w-md text-[var(--color-muted)]">{t.personal.books.empty_text}</p>
+			</div>
+		)}
+	</div>
+</section>
+
+<style>
+	/* Inventory "data file" tile: accent stripe on the left, header bar, faint scanlines */
+	.data-file {
+		position: relative;
+		border: 1px solid var(--color-border);
+		border-left: 3px solid var(--color-accent);
+		background:
+			repeating-linear-gradient(0deg, transparent 0 3px, rgb(0 240 255 / 0.04) 3px 4px),
+			linear-gradient(90deg, rgb(252 238 10 / 0.06), transparent 40%), var(--color-surface);
+		transition:
+			box-shadow 0.2s ease,
+			border-color 0.2s ease;
+	}
+
+	.data-file:hover {
+		border-color: var(--color-accent-alt);
+		border-left-color: var(--color-accent);
+		box-shadow: var(--glow-inset-hover);
+	}
+
+	.data-file-bar {
+		background-color: var(--color-accent);
+		color: var(--color-ink);
+	}
+
+	.data-file-title {
+		color: var(--color-accent);
+		text-shadow: var(--glow-accent);
+	}
+
+	.data-file-cover {
+		position: relative;
+		border: 1px solid var(--color-border);
+	}
+
+	/* Scanlines over the cover, like a low-res readout */
+	.data-file-cover::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background: repeating-linear-gradient(0deg, transparent 0 2px, rgb(5 4 11 / 0.25) 2px 3px);
+		pointer-events: none;
+	}
+
+	.book-placeholder {
+		background: linear-gradient(160deg, rgb(0 240 255 / 0.15), transparent 60%), var(--color-bg);
+	}
+
+	[data-book-filter][aria-pressed='true'] {
+		background-color: var(--color-accent);
+		color: var(--color-ink);
+	}
+</style>
+
+<script>
+	// Year filter: show only the books of the selected year
+	const filterButtons = document.querySelectorAll<HTMLButtonElement>('[data-book-filter]');
+	const bookCards = document.querySelectorAll<HTMLElement>('[data-book]');
+
+	filterButtons.forEach((button) => {
+		button.addEventListener('click', () => {
+			const year = button.dataset.bookFilter;
+			filterButtons.forEach((other) =>
+				other.setAttribute('aria-pressed', String(other === button))
+			);
+			bookCards.forEach((card) => {
+				card.hidden = year !== 'all' && card.dataset.year !== year;
+			});
+		});
+	});
+</script>
