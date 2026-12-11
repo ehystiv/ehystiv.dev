@@ -2,6 +2,7 @@
 import type { ImageMetadata } from 'astro';
 import { getImage } from 'astro:assets';
 import { books, type Book } from '../data/books';
+import CorruptFile from './CorruptFile.astro';
 import { translations, type Locale } from '../i18n/translations';
 
 interface Props {
@@ -64,6 +65,10 @@ const years = [
 ];
 const undatedCount = resolvedBooks.filter((book) => !book.year).length;
 const hasBooks = resolvedBooks.length > 0;
+
+// Easter egg: a "corrupted" file hidden among the books, opened with a long press
+const corrupt = t.personal.books.corrupt;
+const corruptIndex = Math.min(4, resolvedBooks.length);
 
 // Decorative file id (e.g. 0x3F2A), stable per book
 const fileId = (book: Book) => {
@@ -133,73 +138,118 @@ const fileId = (book: Book) => {
 
 				<ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" role="list">
 					{resolvedBooks.map((book, index) => (
-						<li
-							data-book
-							data-year={book.year ? String(book.year) : 'undated'}
-							class="data-file group min-w-0"
-						>
-							<div
-								class="data-file-bar flex items-center justify-between px-3 py-1 font-mono text-xs font-bold tracking-widest uppercase"
-								aria-hidden="true"
+						<>
+							{index === corruptIndex && <CorruptFile locale={locale} />}
+							<li
+								data-book
+								data-year={book.year ? String(book.year) : 'undated'}
+								class="data-file group min-w-0"
 							>
-								<span>◆ {t.personal.books.file_label}</span>
-								<span class="opacity-70">{fileId(book)}</span>
-							</div>
-
-							<div class="flex gap-4 p-3">
-								{book.coverImage ? (
-									<picture class="data-file-cover block w-20 shrink-0">
-										<source type="image/avif" srcset={book.coverImage.avif} sizes={COVER_SIZES} />
-										<img
-											src={book.coverImage.fallback}
-											srcset={book.coverImage.webp}
-											sizes={COVER_SIZES}
-											alt=""
-											width="80"
-											height="120"
-											loading={index < 6 ? 'eager' : 'lazy'}
-											decoding="async"
-											class="aspect-[2/3] w-20 object-cover"
-										/>
-									</picture>
-								) : (
-									<div
-										aria-hidden="true"
-										class="data-file-cover book-placeholder flex aspect-[2/3] w-20 shrink-0 items-end overflow-hidden p-1.5"
-									>
-										<span class="neon-text font-display line-clamp-6 text-xs leading-tight font-black [overflow-wrap:anywhere] uppercase">
-											{book.title}
-										</span>
-									</div>
-								)}
-
-								<div class="flex min-w-0 flex-1 flex-col">
-									<h3 class="data-file-title font-mono text-sm leading-snug font-bold tracking-wider [overflow-wrap:anywhere] uppercase">
-										{book.title}
-									</h3>
-									<dl class="mt-auto space-y-1 pt-3 font-mono text-xs tracking-wider uppercase">
-										{book.author && (
-											<div class="flex gap-2">
-												<dt class="shrink-0 text-[var(--color-muted)]">
-													{t.personal.books.author_label}
-												</dt>
-												<dd class="min-w-0 text-[var(--color-fg)]">{book.author}</dd>
-											</div>
-										)}
-										{book.year && (
-											<div class="flex gap-2">
-												<dt class="shrink-0 text-[var(--color-muted)]">
-													{t.personal.books.read_label}
-												</dt>
-												<dd class="text-[var(--color-accent-alt)]">{book.year}</dd>
-											</div>
-										)}
-									</dl>
+								<div
+									class="data-file-bar flex items-center justify-between px-3 py-1 font-mono text-xs font-bold tracking-widest uppercase"
+									aria-hidden="true"
+								>
+									<span>◆ {t.personal.books.file_label}</span>
+									<span class="opacity-70">{fileId(book)}</span>
 								</div>
-							</div>
-						</li>
+
+								<div class="flex gap-4 p-3">
+									{book.coverImage ? (
+										<picture class="data-file-cover block w-20 shrink-0">
+											<source type="image/avif" srcset={book.coverImage.avif} sizes={COVER_SIZES} />
+											<img
+												src={book.coverImage.fallback}
+												srcset={book.coverImage.webp}
+												sizes={COVER_SIZES}
+												alt=""
+												width="80"
+												height="120"
+												loading={index < 6 ? 'eager' : 'lazy'}
+												decoding="async"
+												class="aspect-[2/3] w-20 object-cover"
+											/>
+										</picture>
+									) : (
+										<div
+											aria-hidden="true"
+											class="data-file-cover book-placeholder flex aspect-[2/3] w-20 shrink-0 items-end overflow-hidden p-1.5"
+										>
+											<span class="neon-text font-display line-clamp-6 text-xs leading-tight font-black [overflow-wrap:anywhere] uppercase">
+												{book.title}
+											</span>
+										</div>
+									)}
+
+									<div class="flex min-w-0 flex-1 flex-col">
+										<h3 class="data-file-title font-mono text-sm leading-snug font-bold tracking-wider [overflow-wrap:anywhere] uppercase">
+											{book.title}
+										</h3>
+										<dl class="mt-auto space-y-1 pt-3 font-mono text-xs tracking-wider uppercase">
+											{book.author && (
+												<div class="flex gap-2">
+													<dt class="shrink-0 text-[var(--color-muted)]">
+														{t.personal.books.author_label}
+													</dt>
+													<dd class="min-w-0 text-[var(--color-fg)]">{book.author}</dd>
+												</div>
+											)}
+											{book.year && (
+												<div class="flex gap-2">
+													<dt class="shrink-0 text-[var(--color-muted)]">
+														{t.personal.books.read_label}
+													</dt>
+													<dd class="text-[var(--color-accent-alt)]">{book.year}</dd>
+												</div>
+											)}
+										</dl>
+									</div>
+								</div>
+							</li>
+						</>
 					))}
+					{corruptIndex === resolvedBooks.length && <CorruptFile locale={locale} />}
 				</ul>
+
+				<dialog
+					id="corrupt-dialog"
+					aria-labelledby="corrupt-dialog-title"
+					class="corrupt-dialog fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-md border border-[var(--color-accent-hot)] bg-[var(--color-surface)] p-0 text-[var(--color-fg)] backdrop:bg-black/80 backdrop:backdrop-blur-sm"
+				>
+					<div
+						class="data-file-bar corrupt-bar flex items-center justify-between px-4 py-1 font-mono text-xs font-bold tracking-widest uppercase"
+						aria-hidden="true"
+					>
+						<span>◆ {corrupt.bar}</span>
+						<span class="opacity-70">0xDEAD</span>
+					</div>
+					<div class="p-6">
+						<h2
+							id="corrupt-dialog-title"
+							class="neon-text font-mono text-xl font-bold tracking-wider uppercase"
+							data-corrupt-title
+						>
+							{corrupt.title}
+						</h2>
+						<dl class="mt-4 space-y-1 font-mono text-xs tracking-wider uppercase">
+							<div class="flex gap-2">
+								<dt class="text-[var(--color-muted)]">{corrupt.name_label}</dt>
+								<dd class="text-[var(--color-accent-alt)] normal-case">{corrupt.name}</dd>
+							</div>
+							<div class="flex gap-2">
+								<dt class="text-[var(--color-muted)]">{corrupt.entries_label}</dt>
+								<dd aria-hidden="true">██</dd>
+							</div>
+						</dl>
+						<p class="mt-4 text-lg leading-snug">{corrupt.text}</p>
+						<button
+							type="button"
+							class="btn-cyber btn-cyber-filled mt-6 px-4 py-1 text-sm"
+							data-corrupt-close
+						>
+							{corrupt.close}
+						</button>
+					</div>
+				</dialog>
 			</>
 		) : (
 			<div class="cyber-panel p-12 text-center">
@@ -210,7 +260,8 @@ const fileId = (book: Book) => {
 	</div>
 </section>
 
-<style>
+<!-- Global: the corrupted file (CorruptFile.astro) reuses the data-file tile -->
+<style is:global>
 	/* Inventory "data file" tile: accent stripe on the left, header bar, faint scanlines */
 	.data-file {
 		position: relative;
@@ -258,6 +309,14 @@ const fileId = (book: Book) => {
 		background: linear-gradient(160deg, rgb(0 240 255 / 0.15), transparent 60%), var(--color-bg);
 	}
 
+	.corrupt-bar {
+		background-color: var(--color-accent-hot);
+	}
+
+	.corrupt-dialog {
+		box-shadow: 0 0 32px rgb(255 42 109 / 0.35);
+	}
+
 	[data-book-filter][aria-pressed='true'] {
 		background-color: var(--color-accent);
 		color: var(--color-ink);
@@ -265,6 +324,98 @@ const fileId = (book: Book) => {
 </style>
 
 <script>
+	import { scramble } from '../scripts/glitch-text';
+
+	// Easter egg: hold the corrupted file down to decrypt it, then open the recovered file
+	const HOLD_MS = 1200;
+	const trigger = document.querySelector<HTMLButtonElement>('[data-corrupt-trigger]');
+	const card = trigger?.closest<HTMLElement>('.corrupt-file');
+	const dialog = document.getElementById('corrupt-dialog') as HTMLDialogElement | null;
+
+	if (trigger && card && dialog) {
+		const label = card.querySelector<HTMLElement>('[data-corrupt-text]')!;
+		const percent = card.querySelector<HTMLElement>('[data-corrupt-percent]')!;
+		const title = dialog.querySelector<HTMLElement>('[data-corrupt-title]');
+		let frame = 0;
+		let start = 0;
+		let lastKeyDown = 0;
+		let deniedTimer = 0;
+
+		const setProgress = (value: number) => {
+			card.style.setProperty('--progress', String(value));
+			percent.textContent = value > 0 ? `${Math.round(value * 100)}%` : '';
+		};
+
+		const reset = () => {
+			cancelAnimationFrame(frame);
+			frame = 0;
+			setProgress(0);
+			label.textContent = label.dataset.hint ?? '';
+			delete card.dataset.state;
+		};
+
+		const open = () => {
+			reset();
+			dialog.showModal();
+			if (title) scramble(title, 900);
+		};
+
+		const tick = (now: number) => {
+			const progress = Math.min((now - start) / HOLD_MS, 1);
+			setProgress(progress);
+			if (progress < 1) frame = requestAnimationFrame(tick);
+			else open();
+		};
+
+		const begin = () => {
+			if (frame) return;
+			clearTimeout(deniedTimer);
+			card.dataset.state = 'holding';
+			label.textContent = label.dataset.decrypting ?? '';
+			start = performance.now();
+			frame = requestAnimationFrame(tick);
+		};
+
+		// Released too early: short "access denied" feedback
+		const release = () => {
+			if (!frame) return;
+			reset();
+			card.dataset.state = 'denied';
+			label.textContent = label.dataset.denied ?? '';
+			deniedTimer = window.setTimeout(reset, 1200);
+		};
+
+		trigger.addEventListener('pointerdown', (event) => {
+			if (event.button !== 0) return;
+			trigger.setPointerCapture(event.pointerId);
+			begin();
+		});
+		trigger.addEventListener('pointerup', release);
+		trigger.addEventListener('pointercancel', reset);
+		// No context menu / text selection on a long touch
+		trigger.addEventListener('contextmenu', (event) => event.preventDefault());
+
+		trigger.addEventListener('keydown', (event) => {
+			if (event.key !== 'Enter' && event.key !== ' ') return;
+			event.preventDefault();
+			lastKeyDown = performance.now();
+			if (!event.repeat) begin();
+		});
+		trigger.addEventListener('keyup', (event) => {
+			if (event.key === 'Enter' || event.key === ' ') release();
+		});
+
+		// Screen readers activate with a plain click (no pointer, no key): open the file directly
+		trigger.addEventListener('click', (event) => {
+			if (event.detail === 0 && performance.now() - lastKeyDown > 100) open();
+		});
+
+		dialog.querySelector('[data-corrupt-close]')?.addEventListener('click', () => dialog.close());
+		dialog.addEventListener('click', (event) => {
+			if (event.target === dialog) dialog.close();
+		});
+	}
+
 	// Year filter: show only the books of the selected year
 	const filterButtons = document.querySelectorAll<HTMLButtonElement>('[data-book-filter]');
 	const bookCards = document.querySelectorAll<HTMLElement>('[data-book]');
