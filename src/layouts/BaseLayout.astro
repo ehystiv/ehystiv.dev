@@ -94,6 +94,19 @@ const isDev = import.meta.env.DEV;
 		<script>
 			import '../scripts/glitch-text';
 		</script>
+		<script is:inline define:vars={{ banner: translations[locale].console }}>
+			// Easter egg for whoever opens the developer tools
+			const logo = ['███████╗', '██╔════╝', '█████╗  ', '██╔══╝  ', '███████╗ █', '╚══════╝'].join(
+				'\n'
+			);
+			const mono = 'font-family: monospace; font-size: 12px;';
+			console.log(
+				`%c${logo}\n%c${banner.title}\n%c${banner.lines.join('\n')}`,
+				`${mono} color: #fcee0a; text-shadow: 0 0 6px #fcee0a; line-height: 1.1;`,
+				`${mono} color: #00f0ff; font-weight: bold; padding-top: 8px;`,
+				`${mono} color: #ff2a6d;`
+			);
+		</script>
 		{!isDev && <Analytics />}
 		{!isDev && <SpeedInsights />}
 	</body>

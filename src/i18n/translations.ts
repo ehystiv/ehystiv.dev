@@ -63,6 +63,13 @@ export const translations = {
 			language: 'Lingua',
 			switch_language: 'English'
 		},
+		console: {
+			title: '// CONNESSIONE RILEVATA',
+			lines: [
+				'Curiosare nel codice è permesso.',
+				"Tra i Documenti c'è un file danneggiato. Tienilo premuto."
+			]
+		},
 		nav: {
 			projects: 'Progetti',
 			inspirations: 'Inspirations',
@@ -100,7 +107,23 @@ export const translations = {
 				author_label: 'Autore',
 				read_label: 'Letto',
 				empty_title: 'Scaffale vuoto — per ora',
-				empty_text: 'Sto raccogliendo i libri che ho letto. Presto li troverai qui.'
+				empty_text: 'Sto raccogliendo i libri che ho letto. Presto li troverai qui.',
+				corrupt: {
+					bar: 'File corrotto',
+					label: 'File corrotto. Tieni premuto per decifrarlo.',
+					author_label: 'Autore',
+					status_label: 'Stato',
+					status: 'Danneggiato',
+					hint: 'Tieni premuto',
+					decrypting: 'Decifratura',
+					denied: 'Accesso negato',
+					title: 'File recuperato',
+					name_label: 'Nome',
+					name: 'libri_abbandonati.dat',
+					entries_label: 'Voci',
+					text: 'Elenco dei libri lasciati a metà. Resta riservato, per il bene del proprietario.',
+					close: 'Chiudi'
+				}
 			},
 			blog: {
 				pretitle: 'Blog',
@@ -173,6 +196,13 @@ export const translations = {
 			language: 'Language',
 			switch_language: 'Italiano'
 		},
+		console: {
+			title: '// CONNECTION DETECTED',
+			lines: [
+				'Poking around the code is allowed.',
+				'There is a damaged file among the Documents. Hold it down.'
+			]
+		},
 		nav: {
 			projects: 'Projects',
 			inspirations: 'Inspirations',
@@ -210,7 +240,23 @@ export const translations = {
 				author_label: 'Author',
 				read_label: 'Read',
 				empty_title: 'Empty shelf — for now',
-				empty_text: "I'm collecting the books I've read. You'll find them here soon."
+				empty_text: "I'm collecting the books I've read. You'll find them here soon.",
+				corrupt: {
+					bar: 'Corrupted file',
+					label: 'Corrupted file. Press and hold to decrypt it.',
+					author_label: 'Author',
+					status_label: 'Status',
+					status: 'Damaged',
+					hint: 'Press and hold',
+					decrypting: 'Decrypting',
+					denied: 'Access denied',
+					title: 'File recovered',
+					name_label: 'Name',
+					name: 'abandoned_books.dat',
+					entries_label: 'Entries',
+					text: "A list of the books I gave up halfway. It stays classified, for its owner's sake.",
+					close: 'Close'
+				}
 			},
 			blog: {
 				pretitle: 'Blog',
