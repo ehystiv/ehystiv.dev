@@ -24,36 +24,45 @@ const COVER_SIZES = '80px';
 const openLibraryCover = (isbn: string) =>
 	`https://covers.openlibrary.org/b/isbn/${isbn.replace(/[^0-9X]/gi, '')}-L.jpg?default=false`;
 
-// Resolve the cover at build time (the page is prerendered). Any failure falls back to
-// the typographic placeholder instead of breaking the build.
+// Resolve the cover at build time (the page is prerendered): local file, then the
+// book's own coverUrl, then Open Library. Any failure falls back to the typographic
+// placeholder instead of breaking the build.
+const optimize = async (src: ImageMetadata | string) => {
+	const base = typeof src === 'string' ? { src, inferSize: true } : { src };
+	const [avif, webp] = await Promise.all([
+		getImage({ ...base, widths: COVER_WIDTHS, format: 'avif', quality: 70 }),
+		getImage({ ...base, widths: COVER_WIDTHS, format: 'webp', quality: 75 })
+	]);
+	return { avif: avif.srcSet.attribute, webp: webp.srcSet.attribute, fallback: webp.src };
+};
+
 const resolveCover = async (book: Book) => {
 	const local = book.cover ? coverFiles[`../assets/books/${book.cover}`]?.default : undefined;
 	if (book.cover && !local) {
 		console.warn(`[books] Cover file not found in src/assets/books/: ${book.cover}`);
 	}
-	const src = local ?? (book.isbn ? openLibraryCover(book.isbn) : undefined);
-	if (!src) return null;
-
-	const base = typeof src === 'string' ? { src, inferSize: true } : { src };
-	try {
-		const [avif, webp] = await Promise.all([
-			getImage({ ...base, widths: COVER_WIDTHS, format: 'avif', quality: 70 }),
-			getImage({ ...base, widths: COVER_WIDTHS, format: 'webp', quality: 75 })
-		]);
-		return { avif: avif.srcSet.attribute, webp: webp.srcSet.attribute, fallback: webp.src };
-	} catch (error) {
-		console.warn(`[books] No cover for "${book.title}":`, (error as Error).message);
-		return null;
+	const candidates = [local, book.coverUrl, book.isbn ? openLibraryCover(book.isbn) : undefined];
+	for (const src of candidates) {
+		if (!src) continue;
+		try {
+			return await optimize(src);
+		} catch (error) {
+			console.warn(`[books] Cover failed for "${book.title}":`, (error as Error).message);
+		}
 	}
+	return null;
 };
 
 const resolvedBooks = (
 	await Promise.all(books.map(async (book) => ({ ...book, coverImage: await resolveCover(book) })))
 )
-	// Stable sort: newest year first, array order inside the same year
-	.sort((a, b) => b.year - a.year);
+	// Stable sort: newest year first, undated last, array order inside the same group
+	.sort((a, b) => (b.year ?? 0) - (a.year ?? 0));
 
-const years = [...new Set(resolvedBooks.map((book) => book.year))];
+const years = [
+	...new Set(resolvedBooks.map((book) => book.year).filter((year): year is number => !!year))
+];
+const undatedCount = resolvedBooks.filter((book) => !book.year).length;
 const hasBooks = resolvedBooks.length > 0;
 
 // Decorative file id (e.g. 0x3F2A), stable per book
@@ -80,7 +89,7 @@ const fileId = (book: Book) => {
 
 		{hasBooks ? (
 			<>
-				{years.length > 1 && (
+				{years.length + (undatedCount > 0 ? 1 : 0) > 1 && (
 					<div
 						role="group"
 						aria-label={t.personal.books.filter_label}
@@ -108,12 +117,27 @@ const fileId = (book: Book) => {
 								</span>
 							</button>
 						))}
+						{undatedCount > 0 && (
+							<button
+								type="button"
+								class="btn-cyber px-4 py-1 text-sm"
+								data-book-filter="undated"
+								aria-pressed="false"
+							>
+								{t.personal.books.filter_undated}
+								<span class="ml-1 opacity-70">{undatedCount}</span>
+							</button>
+						)}
 					</div>
 				)}
 
 				<ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" role="list">
 					{resolvedBooks.map((book, index) => (
-						<li data-book data-year={String(book.year)} class="data-file group">
+						<li
+							data-book
+							data-year={book.year ? String(book.year) : 'undated'}
+							class="data-file group"
+						>
 							<div
 								class="data-file-bar flex items-center justify-between px-3 py-1 font-mono text-xs font-bold tracking-widest uppercase"
 								aria-hidden="true"
@@ -154,14 +178,22 @@ const fileId = (book: Book) => {
 										{book.title}
 									</h3>
 									<dl class="mt-auto space-y-1 pt-3 font-mono text-xs tracking-wider uppercase">
-										<div class="flex gap-2">
-											<dt class="text-[var(--color-muted)]">{t.personal.books.author_label}</dt>
-											<dd class="truncate text-[var(--color-fg)]">{book.author}</dd>
-										</div>
-										<div class="flex gap-2">
-											<dt class="text-[var(--color-muted)]">{t.personal.books.read_label}</dt>
-											<dd class="text-[var(--color-accent-alt)]">{book.year}</dd>
-										</div>
+										{book.author && (
+											<div class="flex gap-2">
+												<dt class="shrink-0 text-[var(--color-muted)]">
+													{t.personal.books.author_label}
+												</dt>
+												<dd class="min-w-0 text-[var(--color-fg)]">{book.author}</dd>
+											</div>
+										)}
+										{book.year && (
+											<div class="flex gap-2">
+												<dt class="shrink-0 text-[var(--color-muted)]">
+													{t.personal.books.read_label}
+												</dt>
+												<dd class="text-[var(--color-accent-alt)]">{book.year}</dd>
+											</div>
+										)}
 									</dl>
 								</div>
 							</div>
