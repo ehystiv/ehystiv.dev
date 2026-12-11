@@ -73,11 +73,16 @@ export const translations = {
 		personal: {
 			pretitle: 'Fuori dal codice',
 			title: 'PERSONAL',
-			description:
-				'Quando non scrivo codice: fotografie, pensieri e tutto quello che non sta in un repository. Un angolo più personale del sito.',
 			meta_title: 'Personal | Stefano Bichicchi',
 			meta_description:
 				'Fotografie, pensieri e progetti personali di Stefano Bichicchi: il lato fuori dal codice di un Full Stack Developer.',
+			tabs: {
+				label: 'Sezioni della pagina',
+				photos: 'Immagini',
+				books: 'Documenti',
+				blog: 'Registri',
+				items: '{n} file'
+			},
 			photos: {
 				pretitle: 'Portfolio foto',
 				title: 'SCATTI',
@@ -178,11 +183,16 @@ export const translations = {
 		personal: {
 			pretitle: 'Beyond the code',
 			title: 'PERSONAL',
-			description:
-				"When I'm not writing code: photographs, thoughts, and everything that doesn't fit in a repository. A more personal corner of the site.",
 			meta_title: 'Personal | Stefano Bichicchi',
 			meta_description:
 				'Photographs, thoughts, and personal projects by Stefano Bichicchi: the beyond-the-code side of a Full Stack Developer.',
+			tabs: {
+				label: 'Page sections',
+				photos: 'Images',
+				books: 'Documents',
+				blog: 'Logs',
+				items: '{n} files'
+			},
 			photos: {
 				pretitle: 'Photo portfolio',
 				title: 'SHOTS',

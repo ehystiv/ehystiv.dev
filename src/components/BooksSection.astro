@@ -136,7 +136,7 @@ const fileId = (book: Book) => {
 						<li
 							data-book
 							data-year={book.year ? String(book.year) : 'undated'}
-							class="data-file group"
+							class="data-file group min-w-0"
 						>
 							<div
 								class="data-file-bar flex items-center justify-between px-3 py-1 font-mono text-xs font-bold tracking-widest uppercase"
@@ -167,14 +167,14 @@ const fileId = (book: Book) => {
 										aria-hidden="true"
 										class="data-file-cover book-placeholder flex aspect-[2/3] w-20 shrink-0 items-end overflow-hidden p-1.5"
 									>
-										<span class="neon-text font-display text-xs leading-tight font-black [overflow-wrap:anywhere] uppercase">
+										<span class="neon-text font-display line-clamp-6 text-xs leading-tight font-black [overflow-wrap:anywhere] uppercase">
 											{book.title}
 										</span>
 									</div>
 								)}
 
 								<div class="flex min-w-0 flex-1 flex-col">
-									<h3 class="data-file-title font-mono text-sm leading-snug font-bold tracking-wider uppercase">
+									<h3 class="data-file-title font-mono text-sm leading-snug font-bold tracking-wider [overflow-wrap:anywhere] uppercase">
 										{book.title}
 									</h3>
 									<dl class="mt-auto space-y-1 pt-3 font-mono text-xs tracking-wider uppercase">

@@ -1,0 +1,213 @@
+---
+import { translations, type Locale } from '../i18n/translations';
+
+type TabId = 'photos' | 'books' | 'blog';
+
+interface Props {
+	locale: Locale;
+	tabs: readonly { id: TabId; count: number }[];
+}
+
+const { locale, tabs } = Astro.props;
+const t = translations[locale];
+const tabIds = tabs.map((tab) => tab.id);
+
+// Glyphs drawn inside the hexagon badge (24x24 viewBox, stroke only)
+const glyphs: Record<TabId, string> = {
+	photos: 'M8 9h1.5l1-1.5h3l1 1.5H16v6H8zM12 13.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z',
+	books:
+		'M8 8h3.5c.3 0 .5.2.5.5V16H8.5a.5.5 0 0 1-.5-.5zM16 8h-3.5c-.3 0-.5.2-.5.5V16h3.5a.5.5 0 0 0 .5-.5z',
+	blog: 'M8 16l1-3 5-5 2 2-5 5zM13 9l2 2'
+};
+---
+
+<!--
+	Active tab before first paint: the inline script sets html[data-personal-tab] from the URL hash
+	(e.g. #books or #photos-nature), so the right panel shows without a flash. Without JS the
+	attribute is never set: the tab bar stays hidden and every panel is shown.
+-->
+<script is:inline define:vars={{ tabIds }}>
+	(function () {
+		const hash = location.hash.slice(1);
+		const match = tabIds.filter(function (id) {
+			return hash === id || hash.indexOf(id + '-') === 0 || hash === 'panel-' + id;
+		})[0];
+		document.documentElement.dataset.personalTab = match || tabIds[0];
+	})();
+</script>
+
+<div class="personal-tabs mx-auto max-w-7xl px-6 pt-12">
+	<div
+		role="tablist"
+		aria-label={t.personal.tabs.label}
+		class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
+		data-personal-tablist
+	>
+		{tabs.map((tab, index) => (
+			<button
+				type="button"
+				role="tab"
+				id={`tab-${tab.id}`}
+				aria-controls={`panel-${tab.id}`}
+				aria-selected={index === 0 ? 'true' : 'false'}
+				tabindex={index === 0 ? 0 : -1}
+				data-tab={tab.id}
+				class="menu-tab cyber-panel group flex w-full cursor-pointer items-center gap-4 py-3 pr-4 pl-5 text-left"
+			>
+				<svg
+					class="menu-tab-icon size-9 shrink-0"
+					viewBox="0 0 24 24"
+					fill="none"
+					aria-hidden="true"
+				>
+					<path
+						d="M12 2.5l8.2 4.75v9.5L12 21.5l-8.2-4.75v-9.5z"
+						stroke="currentColor"
+						stroke-width="1.2"
+					/>
+					<path
+						d={glyphs[tab.id]}
+						stroke="currentColor"
+						stroke-width="1.2"
+						stroke-linejoin="round"
+					/>
+				</svg>
+				<span class="flex min-w-0 flex-col">
+					<span class="font-mono text-sm font-bold tracking-widest uppercase">
+						{t.personal.tabs[tab.id]}
+					</span>
+					{tab.count > 0 && (
+						<span
+							class="menu-tab-meta font-mono text-xs tracking-wider uppercase"
+							aria-hidden="true"
+						>
+							{t.personal.tabs.items.replace('{n}', String(tab.count))}
+						</span>
+					)}
+				</span>
+				<span class="menu-tab-cursor ml-auto font-mono text-xs" aria-hidden="true">
+					◆
+				</span>
+			</button>
+		))}
+	</div>
+</div>
+
+<style is:global>
+	/* Only one panel at a time once the inline script has picked the active tab */
+	html[data-personal-tab] [data-tab-panel] {
+		display: none;
+	}
+	html[data-personal-tab='photos'] [data-tab-panel='photos'],
+	html[data-personal-tab='books'] [data-tab-panel='books'],
+	html[data-personal-tab='blog'] [data-tab-panel='blog'] {
+		display: block;
+	}
+	html:not([data-personal-tab]) .personal-tabs {
+		display: none;
+	}
+</style>
+
+<style>
+	/* Menu tile: dark panel, hot accent bar on the left, hexagon icon; the active tile lights up */
+	.menu-tab {
+		--frame-cut: var(--cut-sm);
+		color: var(--color-fg);
+		background-color: color-mix(in srgb, var(--color-surface) 85%, transparent);
+		box-shadow: inset 3px 0 0 color-mix(in srgb, var(--color-accent-hot) 55%, transparent);
+		transition:
+			background-color 0.2s ease,
+			box-shadow 0.2s ease;
+	}
+
+	.menu-tab-icon {
+		color: var(--color-accent-alt);
+	}
+
+	.menu-tab-meta {
+		color: var(--color-muted);
+	}
+
+	.menu-tab-cursor {
+		color: var(--color-accent-hot);
+		opacity: 0;
+		transition: opacity 0.2s ease;
+	}
+
+	.menu-tab:hover {
+		--panel-line: var(--color-accent-alt);
+		box-shadow:
+			inset 3px 0 0 var(--color-accent-hot),
+			var(--glow-inset-hover);
+	}
+
+	.menu-tab[aria-selected='true'] {
+		--panel-line: var(--color-accent-hot);
+		background-color: color-mix(in srgb, var(--color-accent-hot) 22%, var(--color-surface));
+		box-shadow:
+			inset 3px 0 0 var(--color-accent-hot),
+			inset 0 0 24px color-mix(in srgb, var(--color-accent-hot) 25%, transparent);
+	}
+
+	.menu-tab[aria-selected='true'] .menu-tab-meta {
+		color: var(--color-fg);
+	}
+
+	.menu-tab[aria-selected='true'] .menu-tab-cursor {
+		opacity: 1;
+	}
+</style>
+
+<script>
+	// Tabs (WAI-ARIA tabs pattern): click or arrow keys switch the visible panel;
+	// the hash is kept in sync so a tab can be linked and survives a reload.
+	const tablist = document.querySelector<HTMLElement>('[data-personal-tablist]');
+
+	if (tablist) {
+		const tabs = [...tablist.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+		const root = document.documentElement;
+
+		const select = (tab: HTMLButtonElement, { focus = false, updateHash = false } = {}) => {
+			const id = tab.dataset.tab ?? '';
+			root.dataset.personalTab = id;
+			tabs.forEach((other) => {
+				const selected = other === tab;
+				other.setAttribute('aria-selected', String(selected));
+				other.tabIndex = selected ? 0 : -1;
+			});
+			if (focus) tab.focus();
+			if (updateHash) history.replaceState(null, '', `#${id}`);
+		};
+
+		const current = tabs.find((tab) => tab.dataset.tab === root.dataset.personalTab) ?? tabs[0];
+		if (current) select(current);
+
+		tabs.forEach((tab, index) => {
+			tab.addEventListener('click', () => select(tab, { updateHash: true }));
+			tab.addEventListener('keydown', (event) => {
+				const last = tabs.length - 1;
+				const target = {
+					ArrowRight: index === last ? 0 : index + 1,
+					ArrowDown: index === last ? 0 : index + 1,
+					ArrowLeft: index === 0 ? last : index - 1,
+					ArrowUp: index === 0 ? last : index - 1,
+					Home: 0,
+					End: last
+				}[event.key];
+				if (target === undefined) return;
+				event.preventDefault();
+				select(tabs[target], { focus: true, updateHash: true });
+			});
+		});
+
+		// In-page links to a section (e.g. #books) switch to its tab
+		window.addEventListener('hashchange', () => {
+			const hash = location.hash.slice(1);
+			const tab = tabs.find((candidate) => {
+				const id = candidate.dataset.tab ?? '';
+				return hash === id || hash.startsWith(`${id}-`);
+			});
+			if (tab) select(tab);
+		});
+	}
+</script>
