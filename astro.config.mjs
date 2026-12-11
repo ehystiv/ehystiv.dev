@@ -18,6 +18,13 @@ export default defineConfig({
 			prefixDefaultLocale: false
 		}
 	},
+	image: {
+		// Book covers (src/components/BooksSection.astro): Open Library redirects to archive.org
+		remotePatterns: [
+			{ protocol: 'https', hostname: 'covers.openlibrary.org' },
+			{ protocol: 'https', hostname: '**.archive.org' }
+		]
+	},
 	redirects: {
 		'/it': '/'
 	},

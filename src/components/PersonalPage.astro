@@ -3,6 +3,7 @@ import type { ImageMetadata } from 'astro';
 import { getImage, Picture } from 'astro:assets';
 import { photoCategories, type Photo } from '../data/photos';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import BooksSection from './BooksSection.astro';
 import { translations, type Locale } from '../i18n/translations';
 
 const locale = (Astro.currentLocale ?? 'it') as Locale;
@@ -157,6 +158,9 @@ const hasPhotos = resolvedCategories.length > 0;
 			)}
 		</div>
 	</section>
+
+	<!-- Books read -->
+	<BooksSection locale={locale} />
 
 	<!-- Blog (hidden until PUBLIC_BLOG_ENABLED=true) -->
 	{blogEnabled && (

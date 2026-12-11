@@ -85,6 +85,17 @@ export const translations = {
 				empty_text:
 					'Sto selezionando gli scatti da pubblicare qui. Torna a trovarmi: questa sezione prenderà vita presto.'
 			},
+			books: {
+				pretitle: 'Libreria',
+				title: 'LIBRI LETTI',
+				filter_label: 'Filtra per anno di lettura',
+				filter_all: 'Tutti',
+				file_label: 'File dati',
+				author_label: 'Autore',
+				read_label: 'Letto',
+				empty_title: 'Scaffale vuoto — per ora',
+				empty_text: 'Sto raccogliendo i libri che ho letto. Presto li troverai qui.'
+			},
 			blog: {
 				pretitle: 'Blog',
 				title: 'APPUNTI',
@@ -177,6 +188,17 @@ export const translations = {
 				empty_title: 'Photos coming soon',
 				empty_text:
 					"I'm selecting the shots to publish here. Check back soon: this section will come to life shortly."
+			},
+			books: {
+				pretitle: 'Library',
+				title: 'BOOKS READ',
+				filter_label: 'Filter by year read',
+				filter_all: 'All',
+				file_label: 'Data file',
+				author_label: 'Author',
+				read_label: 'Read',
+				empty_title: 'Empty shelf — for now',
+				empty_text: "I'm collecting the books I've read. You'll find them here soon."
 			},
 			blog: {
 				pretitle: 'Blog',
