@@ -16,9 +16,14 @@ const langColor = languageColors[project.language] || '#666666';
 <article class="group cyber-panel hover-neon p-0">
 	<!-- Header -->
 	<div class="flex items-center justify-between border-b border-[var(--color-border)] px-5 py-3">
-		<h3 class="glitch-hover font-display text-sm font-bold tracking-wider uppercase transition-colors group-hover:text-[var(--color-accent)]">
-			{project.name}
-		</h3>
+		<div class="flex flex-wrap items-center gap-3">
+			<h3 class="glitch-hover font-display text-sm font-bold tracking-wider uppercase transition-colors group-hover:text-[var(--color-accent)]">
+				{project.name}
+			</h3>
+			{project.inDevelopment && (
+				<span class="tag text-[var(--color-accent-hot)]">{t.projects.in_development}</span>
+			)}
+		</div>
 		<div class="flex items-center gap-2 text-[var(--color-muted)]">
 			<span class="h-2.5 w-2.5" style={`background-color: ${langColor}`} aria-hidden="true"></span>
 			<span class="font-mono text-xs">{project.language}</span>

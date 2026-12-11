@@ -18,7 +18,8 @@ export const translations = {
 			spotlight_label: 'Ultimo rilascio',
 			spotlight_download: 'Scarica',
 			spotlight_website: 'Sito',
-			spotlight_platforms: 'Disponibile per'
+			spotlight_platforms: 'Disponibile per',
+			in_development: 'In sviluppo'
 		},
 		inspirations: {
 			pretitle: 'Cosa seguo',
@@ -151,7 +152,8 @@ export const translations = {
 			spotlight_label: 'Latest release',
 			spotlight_download: 'Download',
 			spotlight_website: 'Website',
-			spotlight_platforms: 'Available for'
+			spotlight_platforms: 'Available for',
+			in_development: 'In development'
 		},
 		inspirations: {
 			pretitle: 'What I follow',

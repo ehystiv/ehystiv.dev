@@ -14,6 +14,8 @@ export interface Project {
 	githubUrl: string;
 	homepage?: string;
 	featured: boolean;
+	// Not released yet: shows an "in development" tag on the card
+	inDevelopment?: boolean;
 	// Rendered as the large card above the grid, with live release/stars data
 	spotlight?: {
 		repo: string;
@@ -42,6 +44,24 @@ export const projects: Project[] = [
 			repo: 'ehystiv/git-sea',
 			platforms: ['macOS', 'Linux', 'Windows']
 		}
+	},
+	{
+		name: 'Taleward',
+		slug: 'taleward',
+		description: {
+			it: 'Gestore di campagne offline per master di GdR',
+			en: 'Offline campaign manager for tabletop RPG game masters'
+		},
+		longDescription: {
+			it: "Un'app desktop per preparare e giocare campagne di GdR da tavolo, tutta offline. Missioni, fazioni, PNG, luoghi e oggetti collegati tra loro, editor di sistemi di gioco, calendario e diario. Mappe con griglia, token e nebbia, più una seconda finestra per i giocatori che mostra solo ciò che il master rivela.",
+			en: 'A desktop app to prepare and run tabletop RPG campaigns, fully offline. Linked quests, factions, NPCs, places and items, a game system editor, calendar and journal. Maps with grid, tokens and fog, plus a second window for the players that shows only what the GM reveals.'
+		},
+		language: 'TypeScript',
+		topics: ['Tauri', 'React', 'Rust', 'SQLite', 'Desktop App'],
+		githubUrl: 'https://github.com/ehystiv/Taleward',
+		homepage: 'https://taleward.ehystiv.dev/',
+		featured: true,
+		inDevelopment: true
 	},
 	{
 		name: 'ServRepoMaker',
