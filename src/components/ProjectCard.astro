@@ -79,7 +79,7 @@ const langColor = languageColors[project.language] || '#666666';
 					rel="noopener noreferrer"
 					class="btn-cyber btn-cyber-filled flex-1 text-center text-xs no-underline"
 				>
-					Live Demo <span aria-hidden="true">→</span>
+					{project.homepageLabel ?? 'Live Demo'} <span aria-hidden="true">→</span>
 					<span class="sr-only">
 						{project.name} {t.a11y.new_tab}
 					</span>

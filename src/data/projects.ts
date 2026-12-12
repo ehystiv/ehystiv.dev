@@ -15,6 +15,8 @@ export interface Project {
 	topics: string[];
 	githubUrl: string;
 	homepage?: string;
+	// Label of the homepage button; defaults to "Live Demo"
+	homepageLabel?: string;
 	featured: boolean;
 	// Project logo shown next to the name on the card
 	logo?: ImageMetadata;
@@ -100,6 +102,7 @@ export const projects: Project[] = [
 		topics: ['NestJS', 'PostgreSQL', 'JWT', 'Vue', 'Docker'],
 		githubUrl: 'https://github.com/ehystiv/sidp',
 		homepage: 'https://hub.docker.com/r/ehystiv/sidp',
+		homepageLabel: 'Docker Hub',
 		featured: true
 	},
 	{
