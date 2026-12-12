@@ -1,3 +1,5 @@
+import sidpLogo from '../assets/projects/sidp.svg';
+
 export interface Project {
 	name: string;
 	slug: string;
@@ -13,7 +15,11 @@ export interface Project {
 	topics: string[];
 	githubUrl: string;
 	homepage?: string;
+	// Label of the homepage button; defaults to "Live Demo"
+	homepageLabel?: string;
 	featured: boolean;
+	// Project logo shown next to the name on the card
+	logo?: ImageMetadata;
 	// Not released yet: shows an "in development" tag on the card
 	inDevelopment?: boolean;
 	// Rendered as the large card above the grid, with live release/stars data
@@ -83,17 +89,20 @@ export const projects: Project[] = [
 	{
 		name: 'sIDP',
 		slug: 'sidp',
+		logo: sidpLogo,
 		description: {
 			it: "Identity Provider leggero e pronto all'uso",
-			en: 'Lightweight and ready-to-use Identity Provider'
+			en: 'Tiny, ready-to-use Identity Provider'
 		},
 		longDescription: {
-			it: 'SimpleIDP (sIDP) è un Identity Provider minimale costruito con NestJS. Fornisce funzionalità di autenticazione, autorizzazione e gestione utenti out-of-the-box. Ideale per progetti che necessitano di un sistema di autenticazione semplice ma robusto.',
-			en: 'SimpleIDP (sIDP) is a minimal Identity Provider built with NestJS. It provides authentication, authorization, and user management features out-of-the-box. Ideal for projects needing a simple but robust authentication system.'
+			it: "SimpleIDP (sIDP) è un Identity Provider minimale costruito con NestJS e PostgreSQL. Token di accesso firmati con chiave asimmetrica e verificabili dagli altri servizi via JWKS, refresh token a rotazione, gestione delle sessioni per dispositivo e blocco degli accessi sospetti. Include una SPA di amministrazione in Vue e un'immagine Docker pronta.",
+			en: 'SimpleIDP (sIDP) is a minimal Identity Provider built with NestJS and PostgreSQL. Access tokens are signed with an asymmetric key that other services verify via JWKS, with rotating refresh tokens, per-device sessions and sign-in lockout. It ships a Vue admin SPA and a ready-made Docker image.'
 		},
 		language: 'TypeScript',
-		topics: ['NestJS', 'Authentication', 'Authorization', 'IDP', 'User Management'],
-		githubUrl: 'https://github.com/ehystiv/sIDP',
+		topics: ['NestJS', 'PostgreSQL', 'JWT', 'Vue', 'Docker'],
+		githubUrl: 'https://github.com/ehystiv/sidp',
+		homepage: 'https://hub.docker.com/r/ehystiv/sidp',
+		homepageLabel: 'Docker Hub',
 		featured: true
 	},
 	{
