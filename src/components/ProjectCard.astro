@@ -9,8 +9,6 @@ interface Props {
 
 const { project, locale } = Astro.props;
 const t = translations[locale];
-
-const langColor = languageColors[project.language] || '#666666';
 ---
 
 <article class="group cyber-panel hover-neon p-0">
@@ -35,9 +33,17 @@ const langColor = languageColors[project.language] || '#666666';
 				<span class="tag text-[var(--color-accent-hot)]">{t.projects.in_development}</span>
 			)}
 		</div>
-		<div class="flex items-center gap-2 text-[var(--color-muted)]">
-			<span class="h-2.5 w-2.5" style={`background-color: ${langColor}`} aria-hidden="true"></span>
-			<span class="font-mono text-xs">{project.language}</span>
+		<div class="flex flex-wrap items-center justify-end gap-x-4 gap-y-1 text-[var(--color-muted)]">
+			{project.languages.map((language) => (
+				<span class="flex items-center gap-2">
+					<span
+						class="h-2.5 w-2.5"
+						style={`background-color: ${languageColors[language] || '#666666'}`}
+						aria-hidden="true"
+					></span>
+					<span class="font-mono text-xs">{language}</span>
+				</span>
+			))}
 		</div>
 	</div>
 

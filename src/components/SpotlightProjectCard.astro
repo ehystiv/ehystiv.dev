@@ -19,7 +19,6 @@ const { project, logo, stats, locale } = Astro.props;
 const t = translations[locale].projects;
 const a11y = translations[locale].a11y;
 
-const langColor = languageColors[project.language] || '#666666';
 // Without release data (API down or rate-limited) fall back to the releases page
 const downloadUrl = stats.releaseUrl ?? `${project.githubUrl}/releases/latest`;
 ---
@@ -41,14 +40,16 @@ const downloadUrl = stats.releaseUrl ?? `${project.githubUrl}/releases/latest`;
 					<span class="sr-only">{a11y.github_stars}</span>
 				</span>
 			)}
-			<span class="flex items-center gap-2">
-				<span
-					class="h-2.5 w-2.5"
-					style={`background-color: ${langColor}`}
-					aria-hidden="true"
-				></span>
-				{project.language}
-			</span>
+			{project.languages.map((language) => (
+				<span class="flex items-center gap-2">
+					<span
+						class="h-2.5 w-2.5"
+						style={`background-color: ${languageColors[language] || '#666666'}`}
+						aria-hidden="true"
+					></span>
+					{language}
+				</span>
+			))}
 		</div>
 	</div>
 
