@@ -1,6 +1,7 @@
 ---
 import profilePic from '../assets/profile_pic.png';
 import InterestCard from '../components/InterestCard.astro';
+import HeroCyberspace from '../components/HeroCyberspace.astro';
 import JokeMarquee from '../components/JokeMarquee.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import SpotlightProjectCard, {
@@ -138,6 +139,7 @@ const INITIAL_VISIBLE_INTERESTS = 8;
 		<!-- Background: neon grid fading out + city glow -->
 		<div class="hero-grid absolute inset-0" aria-hidden="true"></div>
 		<div class="hero-glow absolute inset-0" aria-hidden="true"></div>
+		<HeroCyberspace />
 
 		<!-- Vertical neon sign -->
 		<div

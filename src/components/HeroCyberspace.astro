@@ -1,0 +1,50 @@
+---
+// Animated 3D "cyberspace" background for the hero (canvas, vanilla TS).
+// Variant from ?fx=tunnel|grid|nodes (preview only), default below.
+---
+
+<canvas
+	class="cyberspace absolute inset-0 h-full w-full"
+	data-cyberspace
+	aria-hidden="true"
+></canvas>
+
+<style>
+	.cyberspace {
+		opacity: 0;
+		transition: opacity 1.2s ease;
+		pointer-events: none;
+		/* Keep the text column clean: the scene fades in from the left */
+		mask-image: linear-gradient(to right, transparent 10%, black 60%);
+	}
+
+	.cyberspace[data-ready] {
+		opacity: 0.9;
+	}
+
+	@media (max-width: 767px) {
+		.cyberspace {
+			mask-image: linear-gradient(to bottom, black 0%, transparent 85%);
+		}
+
+		.cyberspace[data-ready] {
+			opacity: 0.4;
+		}
+	}
+
+	:global(:root:not(.dark)) .cyberspace {
+		display: none;
+	}
+</style>
+
+<script>
+	import { isVariant, mountCyberspace, type CyberspaceVariant } from '../scripts/cyberspace';
+
+	const DEFAULT_VARIANT: CyberspaceVariant = 'tunnel';
+
+	const canvas = document.querySelector<HTMLCanvasElement>('[data-cyberspace]');
+	if (canvas) {
+		const requested = new URLSearchParams(location.search).get('fx');
+		mountCyberspace(canvas, isVariant(requested) ? requested : DEFAULT_VARIANT);
+	}
+</script>
