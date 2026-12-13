@@ -2,6 +2,7 @@
 import type { ImageMetadata } from 'astro';
 import { getImage } from 'astro:assets';
 import { books, type Book } from '../data/books';
+import BookFile, { type ResolvedCover } from './BookFile.astro';
 import CorruptFile from './CorruptFile.astro';
 import { translations, type Locale } from '../i18n/translations';
 
@@ -20,7 +21,6 @@ const coverFiles = import.meta.glob<{ default: ImageMetadata }>(
 
 // Covers are shown at 80px wide: 1x and 2x variants
 const COVER_WIDTHS = [80, 160];
-const COVER_SIZES = '80px';
 
 const openLibraryCover = (isbn: string) =>
 	`https://covers.openlibrary.org/b/isbn/${isbn.replace(/[^0-9X]/gi, '')}-L.jpg?default=false`;
@@ -28,7 +28,7 @@ const openLibraryCover = (isbn: string) =>
 // Resolve the cover at build time (the page is prerendered): local file, then the
 // book's own coverUrl, then Open Library. Any failure falls back to the typographic
 // placeholder instead of breaking the build.
-const optimize = async (src: ImageMetadata | string) => {
+const optimize = async (src: ImageMetadata | string): Promise<ResolvedCover> => {
 	const base = typeof src === 'string' ? { src, inferSize: true } : { src };
 	const [avif, webp] = await Promise.all([
 		getImage({ ...base, widths: COVER_WIDTHS, format: 'avif', quality: 70 }),
@@ -54,9 +54,15 @@ const resolveCover = async (book: Book) => {
 	return null;
 };
 
-const resolvedBooks = (
-	await Promise.all(books.map(async (book) => ({ ...book, coverImage: await resolveCover(book) })))
-)
+const allBooks = await Promise.all(
+	books.map(async (book) => ({ ...book, coverImage: await resolveCover(book) }))
+);
+
+// Books I'm reading now: shown in their own block, outside the year filter and counts
+const readingBooks = allBooks.filter((book) => book.reading);
+
+const resolvedBooks = allBooks
+	.filter((book) => !book.reading)
 	// Stable sort: newest year first, undated last, array order inside the same group
 	.sort((a, b) => (b.year ?? 0) - (a.year ?? 0));
 
@@ -64,7 +70,7 @@ const years = [
 	...new Set(resolvedBooks.map((book) => book.year).filter((year): year is number => !!year))
 ];
 const undatedCount = resolvedBooks.filter((book) => !book.year).length;
-const hasBooks = resolvedBooks.length > 0;
+const hasBooks = allBooks.length > 0;
 
 // Easter egg: a "corrupted" file hidden among the books, opened with a long press
 const corrupt = t.personal.books.corrupt;
@@ -94,6 +100,28 @@ const fileId = (book: Book) => {
 
 		{hasBooks ? (
 			<>
+				{readingBooks.length > 0 && (
+					<div class="mb-12" aria-labelledby="books-reading-title" role="group">
+						<h3
+							id="books-reading-title"
+							class="hud-label hud-prefix mb-4 text-[var(--color-accent-alt)]"
+						>
+							{t.personal.books.reading_title}
+						</h3>
+						<ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" role="list">
+							{readingBooks.map((book) => (
+								<BookFile
+									book={book}
+									locale={locale}
+									fileId={fileId(book)}
+									eager
+									headingLevel={4}
+								/>
+							))}
+						</ul>
+					</div>
+				)}
+
 				{years.length + (undatedCount > 0 ? 1 : 0) > 1 && (
 					<div
 						role="group"
@@ -140,71 +168,7 @@ const fileId = (book: Book) => {
 					{resolvedBooks.map((book, index) => (
 						<>
 							{index === corruptIndex && <CorruptFile locale={locale} />}
-							<li
-								data-book
-								data-year={book.year ? String(book.year) : 'undated'}
-								class="data-file group min-w-0"
-							>
-								<div
-									class="data-file-bar flex items-center justify-between px-3 py-1 font-mono text-xs font-bold tracking-widest uppercase"
-									aria-hidden="true"
-								>
-									<span>◆ {t.personal.books.file_label}</span>
-									<span class="opacity-70">{fileId(book)}</span>
-								</div>
-
-								<div class="flex gap-4 p-3">
-									{book.coverImage ? (
-										<picture class="data-file-cover block w-20 shrink-0">
-											<source type="image/avif" srcset={book.coverImage.avif} sizes={COVER_SIZES} />
-											<img
-												src={book.coverImage.fallback}
-												srcset={book.coverImage.webp}
-												sizes={COVER_SIZES}
-												alt=""
-												width="80"
-												height="120"
-												loading={index < 6 ? 'eager' : 'lazy'}
-												decoding="async"
-												class="aspect-[2/3] w-20 object-cover"
-											/>
-										</picture>
-									) : (
-										<div
-											aria-hidden="true"
-											class="data-file-cover book-placeholder flex aspect-[2/3] w-20 shrink-0 items-end overflow-hidden p-1.5"
-										>
-											<span class="neon-text font-display line-clamp-6 text-xs leading-tight font-black [overflow-wrap:anywhere] uppercase">
-												{book.title}
-											</span>
-										</div>
-									)}
-
-									<div class="flex min-w-0 flex-1 flex-col">
-										<h3 class="data-file-title font-mono text-sm leading-snug font-bold tracking-wider [overflow-wrap:anywhere] uppercase">
-											{book.title}
-										</h3>
-										<dl class="mt-auto space-y-1 pt-3 font-mono text-xs tracking-wider uppercase">
-											{book.author && (
-												<div class="flex gap-2">
-													<dt class="shrink-0 text-[var(--color-muted)]">
-														{t.personal.books.author_label}
-													</dt>
-													<dd class="min-w-0 text-[var(--color-fg)]">{book.author}</dd>
-												</div>
-											)}
-											{book.year && (
-												<div class="flex gap-2">
-													<dt class="shrink-0 text-[var(--color-muted)]">
-														{t.personal.books.read_label}
-													</dt>
-													<dd class="text-[var(--color-accent-alt)]">{book.year}</dd>
-												</div>
-											)}
-										</dl>
-									</div>
-								</div>
-							</li>
+							<BookFile book={book} locale={locale} fileId={fileId(book)} eager={index < 6} />
 						</>
 					))}
 					{corruptIndex === resolvedBooks.length && <CorruptFile locale={locale} />}

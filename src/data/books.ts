@@ -6,6 +6,8 @@ export interface Book {
 	isbn?: string;
 	/** Year I finished reading it: drives the year filter. Omit if unknown ("undated" filter) */
 	year?: number;
+	/** Reading it now: shown in the "currently reading" block, outside the year filter */
+	reading?: boolean;
 	/** Remote cover URL (e.g. from the book tracker export). Tried before Open Library */
 	coverUrl?: string;
 	/**
@@ -31,6 +33,13 @@ export interface Book {
  * }
  */
 export const books: Book[] = [
+	{
+		title: 'Maschio bianco etero',
+		author: 'John Niven',
+		isbn: '9788806225131',
+		reading: true,
+		coverUrl: 'https://www.ibs.it/images/9788806225131_0_536_0_75.jpg'
+	},
 	{
 		title: 'La città sotto l’ombra delle stelle',
 		author: 'Francesca Tamburini',
