@@ -1,0 +1,44 @@
+---
+// Animated 3D "cyberspace" background for the hero (canvas, vanilla TS).
+---
+
+<canvas
+	class="cyberspace absolute inset-0 h-full w-full"
+	data-cyberspace
+	aria-hidden="true"
+></canvas>
+
+<style>
+	.cyberspace {
+		opacity: 0;
+		transition: opacity 1.2s ease;
+		pointer-events: none;
+		/* Keep the text column clean: the scene fades in from the left */
+		mask-image: linear-gradient(to right, transparent 10%, black 60%);
+	}
+
+	.cyberspace[data-ready] {
+		opacity: 0.9;
+	}
+
+	@media (max-width: 767px) {
+		.cyberspace {
+			mask-image: linear-gradient(to bottom, black 50%, transparent 90%);
+		}
+
+		.cyberspace[data-ready] {
+			opacity: 0.75;
+		}
+	}
+
+	:global(:root:not(.dark)) .cyberspace {
+		display: none;
+	}
+</style>
+
+<script>
+	import { mountCyberspace } from '../scripts/cyberspace';
+
+	const canvas = document.querySelector<HTMLCanvasElement>('[data-cyberspace]');
+	if (canvas) mountCyberspace(canvas);
+</script>
