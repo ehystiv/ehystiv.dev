@@ -20,11 +20,13 @@ export default defineConfig({
 	},
 	image: {
 		// Book covers (src/components/BooksSection.astro): coverUrl hosts from the book
-		// tracker export, plus Open Library (which redirects to archive.org)
+		// tracker export or added by hand (www.ibs.it), plus Open Library (which redirects
+		// to archive.org)
 		remotePatterns: [
 			{ protocol: 'https', hostname: 'books.google.com' },
 			{ protocol: 'https', hostname: 'i.gr-assets.com' },
 			{ protocol: 'https', hostname: 'images.isbndb.com' },
+			{ protocol: 'https', hostname: 'www.ibs.it' },
 			{ protocol: 'https', hostname: 'covers.openlibrary.org' },
 			{ protocol: 'https', hostname: '**.archive.org' }
 		]
