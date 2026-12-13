@@ -88,7 +88,8 @@ export const books: Book[] = [
 		title: 'La Bustina di Lakitu: Personalità, giochi e filosofia Nintendo',
 		author: 'Alessandro Bacchetta',
 		isbn: '9798277231807',
-		year: 2026
+		year: 2026,
+		cover: 'la-bustina-di-lakitu.jpg'
 	},
 	{
 		title: 'Dungeon Crawler Carl III - Il Ricettario dell’Anarchico',
