@@ -85,7 +85,8 @@ export const books: Book[] = [
 		title: 'Dungeon Crawler Carl III - Il Ricettario dell’Anarchico',
 		author: 'Matt Dinniman',
 		isbn: '9791281656604',
-		year: 2026
+		year: 2026,
+		coverUrl: 'https://www.ibs.it/images/9791281656604_0_536_0_75.jpg'
 	},
 	{
 		title: 'Le vite di Narses',
@@ -168,7 +169,8 @@ export const books: Book[] = [
 		title: "Medioevo proibito: Tentazioni, peccati e penitenze nell'età di mezzo",
 		author: 'Daniela Tedone',
 		isbn: '9788831820745',
-		year: 2025
+		year: 2025,
+		coverUrl: 'https://www.ibs.it/images/9788831820745_0_536_0_75.jpg'
 	},
 	{
 		title: 'Il castello di Otranto',
@@ -222,7 +224,8 @@ export const books: Book[] = [
 		title: 'Lo specchio dell’alchimista',
 		author: 'Alessandro Pietrantonio',
 		isbn: '9791259709950',
-		year: 2025
+		year: 2025,
+		coverUrl: 'https://www.ibs.it/images/9791259709950_0_536_0_75.jpg'
 	},
 	{
 		title: 'La malnata',
@@ -441,7 +444,12 @@ export const books: Book[] = [
 		coverUrl:
 			'https://books.google.com/books/content?id=KhmlmgEACAAJ&printsec=frontcover&img=1&zoom=1&imgtk=AFLRE70npAXuZfWX-3YzmSaJMvs010aBGa21z9HtCBKBB5L4dHx3Kf8x3g3JfEMkA3jjE_rzESjkLB_8BUIDMl2rU4z5IZ2DUUZc9aSqzSWxPEWpOxCENee58iNrJ20Lcvr-GNMcM6UF&fife=w1000-h1000'
 	},
-	{ title: 'Dente per dente', author: 'Francesco Muzzopappa', isbn: '9788893251358' },
+	{
+		title: 'Dente per dente',
+		author: 'Francesco Muzzopappa',
+		isbn: '9788893251358',
+		coverUrl: 'https://www.ibs.it/images/9788893251358_0_536_0_75.jpg'
+	},
 	{
 		title: 'Dirk Gently, agenzia investigativa olistica',
 		author: 'Douglas Adams',
@@ -709,7 +717,12 @@ export const books: Book[] = [
 		coverUrl:
 			'https://books.google.com/books/content?id=CYa5DAEACAAJ&printsec=frontcover&img=1&zoom=1&imgtk=AFLRE70FShUHbIrHs7VTVCXfn0Or96XqDDJsNyh-l_nQ5ej9kFeEZIhJTFFqTr7N061BhihEe2aImX84RNv-ToGbJyAgcRP-K_5NgiwBDLz1XEXoG-Je4YsFF6K-X124beeEWMKVxpsZ&fife=w1000-h1000'
 	},
-	{ title: 'Lingue Elfiche', author: 'Edouard J. Kloczko', isbn: '9788886755450' },
+	{
+		title: 'Lingue Elfiche',
+		author: 'Edouard J. Kloczko',
+		isbn: '9788886755450',
+		coverUrl: 'https://www.ibs.it/images/9788886755450_0_536_0_75.jpg'
+	},
 	{
 		title: 'L’Avvocato dell’Atomo',
 		author: 'Luca Romano',
@@ -752,7 +765,12 @@ export const books: Book[] = [
 		coverUrl:
 			'https://books.google.com/books/content?id=Yne-PAAACAAJ&printsec=frontcover&img=1&zoom=1&imgtk=AFLRE71ukWqQvMUX66h9mDEtMPI-dlgNLrCmZmzyLgv3Ol0TGW9f6Zf13d-12ju-vJDtCRhd2JO09K6CkxkZy1x_S0e3aC01-gG57YiUOiJbC5gGVwzke-sH4l-Zw6gTEFw79NuRyiFr&fife=w1000-h1000'
 	},
-	{ title: 'Per questo mi chiamo Giovanni', author: 'Luigi Garlando', isbn: '9788817024471' },
+	{
+		title: 'Per questo mi chiamo Giovanni',
+		author: 'Luigi Garlando',
+		isbn: '9788817024471',
+		coverUrl: 'https://www.ibs.it/images/9788817024471_0_536_0_75.jpg'
+	},
 	{
 		title: 'Preda',
 		author: 'Michael Crichton',
@@ -788,7 +806,12 @@ export const books: Book[] = [
 		coverUrl:
 			'https://books.google.com/books/content?id=-Fk6zwEACAAJ&printsec=frontcover&img=1&zoom=1&imgtk=AFLRE71eE5cpTGoyL1nD61ELMJY-5g6tfNXg7B8U1ULnzuX79cteW7iGIPZblOw1lM5QmRPgxKNPgIDfmyrag7hw-THKz3_1PWA7aLWMZB-9sq69hqfZIBFuyyTjA4b8YjLtyg1m2Xxk&fife=w1000-h1000'
 	},
-	{ title: 'Satiricon', author: 'Petronius Arbiter', isbn: '9788804353928' },
+	{
+		title: 'Satiricon',
+		author: 'Petronius Arbiter',
+		isbn: '9788804353928',
+		coverUrl: 'https://www.ibs.it/images/9788804353928_0_536_0_75.jpg'
+	},
 	{
 		title: 'Signori bambini',
 		author: 'Daniel Pennac',
