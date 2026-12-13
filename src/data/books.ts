@@ -85,7 +85,7 @@ export const books: Book[] = [
 		coverUrl: 'https://images.isbndb.com/covers/1701453485332.jpg'
 	},
 	{
-		title: 'La Bustina di Lakitu: Personalità, giochi e filosofia Nintendo',
+		title: 'La Bustina di Lakitu: Sviluppatori, giochi e filosofia Nintendo',
 		author: 'Alessandro Bacchetta',
 		isbn: '9798277231807',
 		year: 2026,
