@@ -1,12 +1,10 @@
 // Hero background: a light "flight through cyberspace" rendered on a 2D canvas with a
 // hand-rolled perspective projection (no WebGL, no dependencies).
-// Three scenes to compare: 'tunnel' (data tunnel), 'grid' (data city), 'nodes' (network).
+// Scene: low flight over an endless neon grid with wireframe data blocks.
 // Pauses off-screen and in background tabs; under reduced motion / FX paused it draws
 // a single still frame.
 
 import { motionDisabled } from './glitch-text';
-
-export type CyberspaceVariant = 'tunnel' | 'grid' | 'nodes';
 
 interface Palette {
 	accent: string;
@@ -35,120 +33,7 @@ const rgba = (hex: string, a: number) => {
 const fog = (z: number, far: number) => Math.max(0, Math.min(1, 1 - z / far)) ** 1.4;
 
 /* ------------------------------------------------------------------ */
-/* A — Data tunnel: octagonal wireframe rings rushing at the camera,   */
-/* with packets racing along the walls.                                */
-/* ------------------------------------------------------------------ */
-const tunnelScene = (p: Palette, small: boolean): Scene => {
-	const SIDES = 8;
-	const SPACING = 1;
-	const COUNT = small ? 18 : 26;
-	const FAR = COUNT * SPACING;
-	const R = 1.6;
-	const SPEED = 2.2;
-	const rand = rng(7);
-	const packets = Array.from({ length: small ? 14 : 28 }, () => ({
-		side: Math.floor(rand() * SIDES),
-		z: rand() * FAR,
-		speed: 3 + rand() * 6,
-		color: rand() < 0.5 ? p.hot : p.accent
-	}));
-	let w = 0;
-	let h = 0;
-	let cx = 0;
-	let cy = 0;
-	let f = 0;
-	let offset = 0;
-
-	const vertex = (i: number, z: number, t: number) => {
-		const twist = z * 0.06 + t * 0.05;
-		const a = (i / SIDES) * Math.PI * 2 + Math.PI / SIDES + twist;
-		// The tunnel bends gently, so the eye feels the curve
-		const bendX = Math.sin(t * 0.3 + z * 0.08) * z * 0.05;
-		const bendY = Math.cos(t * 0.25 + z * 0.07) * z * 0.03;
-		const x = Math.cos(a) * R + bendX;
-		const y = Math.sin(a) * R + bendY;
-		return [cx + (x * f) / z, cy + (y * f) / z] as const;
-	};
-
-	return {
-		resize(nw, nh) {
-			w = nw;
-			h = nh;
-			cx = w * (small ? 0.5 : 0.68);
-			cy = h * 0.5;
-			f = Math.min(w, h) * 0.55;
-		},
-		draw(ctx, t, dt) {
-			offset = (offset + dt * SPEED) % SPACING;
-			ctx.clearRect(0, 0, w, h);
-			ctx.globalCompositeOperation = 'lighter';
-			ctx.lineWidth = 1;
-
-			// Rings, far to near
-			for (let k = COUNT; k >= 0; k--) {
-				const z = k * SPACING - offset + 0.35;
-				if (z <= 0.3) continue;
-				const a = fog(z, FAR);
-				const highlight = k % 6 === 0;
-				ctx.strokeStyle = rgba(highlight ? p.hot : p.alt, a * (highlight ? 0.7 : 0.45));
-				ctx.beginPath();
-				for (let i = 0; i <= SIDES; i++) {
-					const [x, y] = vertex(i % SIDES, z, t);
-					if (i === 0) ctx.moveTo(x, y);
-					else ctx.lineTo(x, y);
-				}
-				ctx.stroke();
-
-				// Wall seams to the next ring
-				const z2 = z + SPACING;
-				if (k < COUNT) {
-					ctx.strokeStyle = rgba(p.alt, a * 0.22);
-					ctx.beginPath();
-					for (let i = 0; i < SIDES; i++) {
-						const [x1, y1] = vertex(i, z, t);
-						const [x2, y2] = vertex(i, z2, t);
-						ctx.moveTo(x1, y1);
-						ctx.lineTo(x2, y2);
-					}
-					ctx.stroke();
-				}
-			}
-
-			// Packets: short bright streaks running along the seams, toward the camera
-			for (const pk of packets) {
-				pk.z -= dt * (SPEED + pk.speed);
-				if (pk.z < 0.4) {
-					pk.z = FAR;
-					pk.side = Math.floor(Math.random() * SIDES);
-				}
-				const a = fog(pk.z, FAR);
-				const [x1, y1] = vertex(pk.side, pk.z, t);
-				const [x2, y2] = vertex(pk.side, pk.z + 0.8, t);
-				ctx.strokeStyle = rgba(pk.color, a * 0.25);
-				ctx.lineWidth = 4;
-				ctx.beginPath();
-				ctx.moveTo(x1, y1);
-				ctx.lineTo(x2, y2);
-				ctx.stroke();
-				ctx.strokeStyle = rgba(pk.color, a);
-				ctx.lineWidth = 1.5;
-				ctx.stroke();
-			}
-			ctx.lineWidth = 1;
-
-			// Vanishing point glow
-			const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, f * 0.35);
-			g.addColorStop(0, rgba(p.alt, 0.18));
-			g.addColorStop(1, rgba(p.alt, 0));
-			ctx.fillStyle = g;
-			ctx.fillRect(cx - f, cy - f, f * 2, f * 2);
-			ctx.globalCompositeOperation = 'source-over';
-		}
-	};
-};
-
-/* ------------------------------------------------------------------ */
-/* B — Data city: endless neon floor grid with wireframe data blocks   */
+/* Data city: endless neon floor grid with wireframe data blocks   */
 /* rising from it, flying low over it.                                 */
 /* ------------------------------------------------------------------ */
 const gridScene = (p: Palette, small: boolean): Scene => {
@@ -187,7 +72,7 @@ const gridScene = (p: Palette, small: boolean): Scene => {
 			w = nw;
 			h = nh;
 			cx = w * (small ? 0.5 : 0.62);
-			horizon = h * 0.52;
+			horizon = h * (small ? 0.4 : 0.52);
 			f = Math.min(w, h) * 0.9;
 		},
 		draw(ctx, t, dt) {
@@ -291,126 +176,7 @@ const gridScene = (p: Palette, small: boolean): Scene => {
 	};
 };
 
-/* ------------------------------------------------------------------ */
-/* C — Network: a 3D cloud of nodes linked when close, with data       */
-/* packets travelling along the links, drifting past the camera.       */
-/* ------------------------------------------------------------------ */
-const nodesScene = (p: Palette, small: boolean): Scene => {
-	const N = small ? 70 : 130;
-	const FAR = 12;
-	const SPREAD = 3.6;
-	const LINK = small ? 1.9 : 1.6;
-	const SPEED = 0.9;
-	const rand = rng(42);
-	const nodes = Array.from({ length: N }, () => ({
-		x: (rand() - 0.5) * SPREAD * 2,
-		y: (rand() - 0.5) * SPREAD * 1.2,
-		z: 0.5 + rand() * FAR,
-		hub: rand() < 0.08
-	}));
-	let w = 0;
-	let h = 0;
-	let cx = 0;
-	let cy = 0;
-	let f = 0;
-	const screen = new Float32Array(N * 3);
-
-	return {
-		resize(nw, nh) {
-			w = nw;
-			h = nh;
-			cx = w * (small ? 0.5 : 0.66);
-			cy = h * 0.5;
-			f = Math.min(w, h) * 0.8;
-		},
-		draw(ctx, t, dt) {
-			ctx.clearRect(0, 0, w, h);
-			ctx.globalCompositeOperation = 'lighter';
-			const yaw = Math.sin(t * 0.15) * 0.25;
-			const cos = Math.cos(yaw);
-			const sin = Math.sin(yaw);
-
-			for (let i = 0; i < N; i++) {
-				const n = nodes[i];
-				n.z -= dt * SPEED;
-				if (n.z < 0.4) {
-					n.z += FAR;
-					n.x = (Math.random() - 0.5) * SPREAD * 2;
-					n.y = (Math.random() - 0.5) * SPREAD * 1.2;
-				}
-				// Rotate around the vertical axis for a slow orbit feel
-				const x = n.x * cos - (n.z - FAR / 2) * sin;
-				const z = n.x * sin + (n.z - FAR / 2) * cos + FAR / 2;
-				screen[i * 3] = z > 0.2 ? cx + (x * f) / z : -1e4;
-				screen[i * 3 + 1] = z > 0.2 ? cy + (n.y * f) / z : -1e4;
-				screen[i * 3 + 2] = z;
-			}
-
-			// Links between nearby nodes (in 3D), with a packet running on some of them
-			ctx.lineWidth = 1;
-			for (let i = 0; i < N; i++) {
-				const a = nodes[i];
-				for (let j = i + 1; j < N; j++) {
-					const b = nodes[j];
-					const dx = a.x - b.x;
-					const dy = a.y - b.y;
-					const dz = a.z - b.z;
-					const d2 = dx * dx + dy * dy + dz * dz;
-					if (d2 > LINK * LINK) continue;
-					const za = screen[i * 3 + 2];
-					const zb = screen[j * 3 + 2];
-					if (za < 0.2 || zb < 0.2) continue;
-					const alpha = (1 - Math.sqrt(d2) / LINK) * fog((za + zb) / 2, FAR);
-					const x1 = screen[i * 3];
-					const y1 = screen[i * 3 + 1];
-					const x2 = screen[j * 3];
-					const y2 = screen[j * 3 + 1];
-					ctx.strokeStyle = rgba(p.alt, Math.min(1, alpha * 0.9));
-					ctx.beginPath();
-					ctx.moveTo(x1, y1);
-					ctx.lineTo(x2, y2);
-					ctx.stroke();
-
-					if ((i * 31 + j * 17) % 7 === 0) {
-						const s = (t * 0.5 + ((i * 13 + j) % 10) / 10) % 1;
-						const px = x1 + (x2 - x1) * s;
-						const py = y1 + (y2 - y1) * s;
-						ctx.fillStyle = rgba((i + j) % 2 ? p.hot : p.accent, alpha * 1.4);
-						ctx.fillRect(px - 1.5, py - 1.5, 3, 3);
-					}
-				}
-			}
-
-			// Nodes: small squares, hubs are bigger magenta diamonds
-			for (let i = 0; i < N; i++) {
-				const z = screen[i * 3 + 2];
-				if (z < 0.2) continue;
-				const x = screen[i * 3];
-				const y = screen[i * 3 + 1];
-				const a = fog(z, FAR);
-				const size = Math.max(2, (nodes[i].hub ? 12 : 6) / z);
-				ctx.fillStyle = rgba(nodes[i].hub ? p.hot : p.alt, a);
-				if (nodes[i].hub) {
-					ctx.save();
-					ctx.translate(x, y);
-					ctx.rotate(Math.PI / 4 + t * 0.5);
-					ctx.strokeStyle = rgba(p.hot, a);
-					ctx.strokeRect(-size, -size, size * 2, size * 2);
-					ctx.restore();
-				}
-				ctx.fillRect(x - size / 2, y - size / 2, size, size);
-			}
-			ctx.globalCompositeOperation = 'source-over';
-		}
-	};
-};
-
-const SCENES = { tunnel: tunnelScene, grid: gridScene, nodes: nodesScene };
-
-export const isVariant = (v: string | null | undefined): v is CyberspaceVariant =>
-	v === 'tunnel' || v === 'grid' || v === 'nodes';
-
-export function mountCyberspace(canvas: HTMLCanvasElement, variant: CyberspaceVariant) {
+export function mountCyberspace(canvas: HTMLCanvasElement) {
 	const ctx = canvas.getContext('2d');
 	if (!ctx) return;
 
@@ -422,7 +188,7 @@ export function mountCyberspace(canvas: HTMLCanvasElement, variant: CyberspaceVa
 		bg: css.getPropertyValue('--color-bg').trim() || '#05040b'
 	};
 	const small = window.matchMedia('(max-width: 767px)').matches;
-	const scene = SCENES[variant](palette, small);
+	const scene = gridScene(palette, small);
 
 	let visible = true;
 	let raf = 0;

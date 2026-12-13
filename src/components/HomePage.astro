@@ -142,10 +142,7 @@ const INITIAL_VISIBLE_INTERESTS = 8;
 		<HeroCyberspace />
 
 		<!-- Vertical neon sign -->
-		<div
-			class="neon-sign flicker absolute top-16 right-8 hidden font-bold select-none lg:block"
-			aria-hidden="true"
-		>
+		<div class="neon-sign flicker absolute font-bold select-none" aria-hidden="true">
 			デベロッパー
 		</div>
 
@@ -411,13 +408,33 @@ const INITIAL_VISIBLE_INTERESTS = 8;
 	}
 
 	.neon-sign {
+		/* Mobile: smaller, beside the profile picture */
+		top: 13.9rem;
+		right: 1.25rem;
 		writing-mode: vertical-rl;
-		font-size: 4.5rem;
+		font-size: 1.4rem;
 		letter-spacing: 0.15em;
 		color: transparent;
 		-webkit-text-stroke: 1.5px var(--color-accent-hot);
 		filter: drop-shadow(0 0 8px var(--color-accent-hot));
-		opacity: 0.55;
+		opacity: 0.85;
+	}
+
+	/* Tablet: the name and the picture share the row, no room for the sign */
+	@media (min-width: 768px) {
+		.neon-sign {
+			display: none;
+		}
+	}
+
+	@media (min-width: 1024px) {
+		.neon-sign {
+			display: block;
+			top: 4rem;
+			right: 2rem;
+			font-size: 4.5rem;
+			opacity: 0.55;
+		}
 	}
 
 	/* Profile picture in a cut-corner neon frame (the frame color shows as the "border") */
