@@ -107,6 +107,9 @@ export const translations = {
 				file_label: 'File dati',
 				author_label: 'Autore',
 				read_label: 'Letto',
+				reading_title: 'In corso',
+				status_label: 'Stato',
+				reading_status: 'In lettura',
 				empty_title: 'Scaffale vuoto — per ora',
 				empty_text: 'Sto raccogliendo i libri che ho letto. Presto li troverai qui.',
 				corrupt: {
@@ -241,6 +244,9 @@ export const translations = {
 				file_label: 'Data file',
 				author_label: 'Author',
 				read_label: 'Read',
+				reading_title: 'In progress',
+				status_label: 'Status',
+				reading_status: 'Reading',
 				empty_title: 'Empty shelf — for now',
 				empty_text: "I'm collecting the books I've read. You'll find them here soon.",
 				corrupt: {

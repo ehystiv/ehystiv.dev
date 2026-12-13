@@ -1,0 +1,100 @@
+---
+// One book as an inventory "data file" tile (cover + title + author + year or reading status).
+// Used by BooksSection for both the "currently reading" block and the read list.
+import type { Book } from '../data/books';
+import { translations, type Locale } from '../i18n/translations';
+
+export interface ResolvedCover {
+	avif: string;
+	webp: string;
+	fallback: string;
+}
+
+interface Props {
+	book: Book & { coverImage: ResolvedCover | null };
+	locale: Locale;
+	fileId: string;
+	eager?: boolean;
+	/** Heading level of the title: 4 when the tile sits under a sub-heading */
+	headingLevel?: 3 | 4;
+}
+
+const { book, locale, fileId, eager = false, headingLevel = 3 } = Astro.props;
+const t = translations[locale].personal.books;
+const Heading = `h${headingLevel}` as 'h3' | 'h4';
+
+// Covers are shown at 80px wide
+const COVER_SIZES = '80px';
+---
+
+<li
+	data-book={book.reading ? undefined : ''}
+	data-year={book.reading ? undefined : book.year ? String(book.year) : 'undated'}
+	class="data-file group min-w-0"
+>
+	<div
+		class="data-file-bar flex items-center justify-between px-3 py-1 font-mono text-xs font-bold tracking-widest uppercase"
+		aria-hidden="true"
+	>
+		<span>◆ {t.file_label}</span>
+		<span class="opacity-70">{fileId}</span>
+	</div>
+
+	<div class="flex gap-4 p-3">
+		{book.coverImage ? (
+			<picture class="data-file-cover block w-20 shrink-0">
+				<source type="image/avif" srcset={book.coverImage.avif} sizes={COVER_SIZES} />
+				<img
+					src={book.coverImage.fallback}
+					srcset={book.coverImage.webp}
+					sizes={COVER_SIZES}
+					alt=""
+					width="80"
+					height="120"
+					loading={eager ? 'eager' : 'lazy'}
+					decoding="async"
+					class="aspect-[2/3] w-20 object-cover"
+				/>
+			</picture>
+		) : (
+			<div
+				aria-hidden="true"
+				class="data-file-cover book-placeholder flex aspect-[2/3] w-20 shrink-0 items-end overflow-hidden p-1.5"
+			>
+				<span class="neon-text font-display line-clamp-6 text-xs leading-tight font-black [overflow-wrap:anywhere] uppercase">
+					{book.title}
+				</span>
+			</div>
+		)}
+
+		<div class="flex min-w-0 flex-1 flex-col">
+			<Heading class="data-file-title font-mono text-sm leading-snug font-bold tracking-wider [overflow-wrap:anywhere] uppercase">
+				{book.title}
+			</Heading>
+			<dl class="mt-auto space-y-1 pt-3 font-mono text-xs tracking-wider uppercase">
+				{book.author && (
+					<div class="flex gap-2">
+						<dt class="shrink-0 text-[var(--color-muted)]">{t.author_label}</dt>
+						<dd class="min-w-0 text-[var(--color-fg)]">{book.author}</dd>
+					</div>
+				)}
+				{book.reading ? (
+					<div class="flex gap-2">
+						<dt class="shrink-0 text-[var(--color-muted)]">{t.status_label}</dt>
+						<dd class="text-[var(--color-accent-alt)]">
+							{t.reading_status}
+							<span class="cursor-blink" aria-hidden="true"></span>
+						</dd>
+					</div>
+				) : (
+					book.year && (
+						<div class="flex gap-2">
+							<dt class="shrink-0 text-[var(--color-muted)]">{t.read_label}</dt>
+							<dd class="text-[var(--color-accent-alt)]">{book.year}</dd>
+						</div>
+					)
+				)}
+			</dl>
+		</div>
+	</div>
+</li>
