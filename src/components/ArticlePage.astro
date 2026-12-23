@@ -1,0 +1,98 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { translations, type Locale } from '../i18n/translations';
+import { formatDate, libraryPath, type Article } from '../lib/library';
+
+interface Props {
+	article: Article;
+}
+
+const { slug, lang, entry } = Astro.props.article;
+const locale = (Astro.currentLocale ?? 'it') as Locale;
+const l = translations[locale].library;
+const { Content } = await render(entry);
+const { title, description, date, tags } = entry.data;
+
+// The hash puts the visitor back in front of this volume
+const backHref = `${libraryPath(locale)}#blog-${slug}`;
+const textLang = lang === locale ? undefined : lang;
+---
+
+<BaseLayout
+	locale={locale}
+	title={`${title} | Stefano Bichicchi`}
+	description={description}
+	noindex
+>
+	<article class="mx-auto max-w-3xl px-6 py-16">
+		<a href={backHref} class="font-mono text-sm font-bold uppercase">
+			<span class="mr-1" aria-hidden="true">
+				←
+			</span>
+			{l.back}
+		</a>
+		{textLang && <p class="mt-8 text-[var(--color-muted)]">{l.other_language}</p>}
+
+		<header class="mt-8" lang={textLang}>
+			<h1 class="neon-text text-3xl font-black break-words md:text-5xl">{title}</h1>
+			<div class="mt-4 flex flex-wrap items-center gap-3">
+				<time
+					datetime={date.toISOString().slice(0, 10)}
+					class="font-mono text-sm text-[var(--color-muted)]"
+				>
+					{formatDate(date, locale)}
+				</time>
+				{tags.map((tag) => (
+					<span class="tag">{tag}</span>
+				))}
+			</div>
+			<div class="neon-rule mt-8"></div>
+		</header>
+
+		<div class="article-body prose prose-lg mt-10 max-w-none" lang={textLang}>
+			<Content />
+		</div>
+	</article>
+</BaseLayout>
+
+<style>
+	.article-body {
+		--tw-prose-body: var(--color-fg);
+		--tw-prose-headings: var(--color-fg);
+		--tw-prose-lead: var(--color-muted);
+		--tw-prose-links: var(--color-accent-alt);
+		--tw-prose-bold: var(--color-fg);
+		--tw-prose-counters: var(--color-accent-alt);
+		--tw-prose-bullets: var(--color-accent-hot);
+		--tw-prose-hr: var(--color-border);
+		--tw-prose-quotes: var(--color-fg);
+		--tw-prose-quote-borders: var(--color-accent-hot);
+		--tw-prose-captions: var(--color-muted);
+		--tw-prose-code: var(--color-accent-alt);
+		--tw-prose-pre-code: var(--color-fg);
+		--tw-prose-pre-bg: var(--color-surface);
+		--tw-prose-th-borders: var(--color-border);
+		--tw-prose-td-borders: var(--color-border);
+	}
+
+	.article-body :global(pre) {
+		border: 1px solid var(--color-border);
+		border-radius: 0;
+	}
+
+	/* Links inside text must not rely on color alone */
+	.article-body :global(p a),
+	.article-body :global(li a) {
+		text-decoration: underline;
+	}
+
+	.article-body :global(a::after) {
+		display: none;
+	}
+
+	.article-body :global(:not(pre) > code::before),
+	.article-body :global(:not(pre) > code::after) {
+		content: none;
+	}
+</style>

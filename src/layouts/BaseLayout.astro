@@ -13,9 +13,13 @@ interface Props {
 	locale: Locale;
 	title?: string;
 	description?: string;
+	/** Keep the page out of search engines. */
+	noindex?: boolean;
+	/** Full-screen page with its own controls: no site header and footer. */
+	bare?: boolean;
 }
 
-const { locale, title, description } = Astro.props;
+const { locale, title, description, noindex = false, bare = false } = Astro.props;
 
 const ogTitle = title ?? 'Stefano Bichicchi | Full Stack Developer';
 const ogDescription = description ?? translations[locale].footer.description;
@@ -36,6 +40,7 @@ const isDev = import.meta.env.DEV;
 		<link rel="icon" href={favicon.src} />
 		<title>{ogTitle}</title>
 		<meta name="description" content={ogDescription} />
+		{noindex && <meta name="robots" content="noindex, nofollow" />}
 		<meta name="author" content="Stefano Bichicchi" />
 		<link rel="canonical" href={canonicalUrl} />
 		<meta property="og:title" content={ogTitle} />
@@ -83,13 +88,13 @@ const isDev = import.meta.env.DEV;
 			{translations[locale].a11y.skip_to_content}
 		</a>
 		<div class="flex min-h-screen flex-col">
-			<Header locale={locale} />
+			{!bare && <Header locale={locale} />}
 
 			<main id="main" tabindex="-1" class="flex-1 scroll-mt-10">
 				<slot />
 			</main>
 
-			<Footer locale={locale} />
+			{!bare && <Footer locale={locale} />}
 		</div>
 		<script>
 			import '../scripts/glitch-text';

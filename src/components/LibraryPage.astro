@@ -1,0 +1,351 @@
+---
+// Virtual library: articles and saved links as volumes on the shelves of a 3D cyberspace.
+// The server renders a plain list; the 3D scene (src/scripts/library/) is an enhancement that reads
+// its volumes from that same list, so without JS, WebGL or motion the page is still complete.
+import Logo from './Logo.astro';
+import MotionToggle from './MotionToggle.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { linkCategories } from '../data/library';
+import { translations, type Locale } from '../i18n/translations';
+import { formatDate, getArticles, getLinks, libraryPath } from '../lib/library';
+
+const locale = (Astro.currentLocale ?? 'it') as Locale;
+const t = translations[locale];
+const l = t.library;
+
+const otherLocale: Locale = locale === 'it' ? 'en' : 'it';
+const articles = await getArticles(locale);
+const links = await getLinks();
+
+const linkGroups = linkCategories
+	.map(({ id, label }) => ({
+		id,
+		label: label[locale],
+		links: links.filter((link) => link.data.category === id)
+	}))
+	.filter((group) => group.links.length > 0);
+
+const hostOf = (url: string) => new URL(url).hostname.replace(/^www\./, '');
+---
+
+<BaseLayout locale={locale} title={l.meta_title} description={l.meta_description} noindex bare>
+	<!-- Pick the view before first paint. No JS: the attribute is never set and the list is shown. -->
+	<script is:inline>
+		(function () {
+			const root = document.documentElement;
+			let view = null;
+			try {
+				view = localStorage.getItem('library-view');
+			} catch {
+				// storage unavailable: use the default view
+			}
+			const canvas = document.createElement('canvas');
+			const gl = window.WebGL2RenderingContext && canvas.getContext('webgl2');
+			if (gl) gl.getExtension('WEBGL_lose_context')?.loseContext();
+			const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+			root.dataset.library = !gl ? 'unsupported' : (view ?? (reduced ? 'list' : '3d'));
+		})();
+	</script>
+	<div class="library-bar flex items-center justify-between gap-3 px-4 py-3 md:px-6">
+		<div class="flex min-w-0 items-center gap-3">
+			<a href={locale === 'it' ? '/' : '/en'} class="group shrink-0 no-underline">
+				<Logo class="h-10 w-10" />
+				<span class="sr-only">{t.a11y.home}</span>
+			</a>
+			<h1 class="neon-text truncate text-base tracking-widest sm:text-xl">{l.title}</h1>
+		</div>
+		<div class="flex shrink-0 items-center gap-3 sm:gap-4">
+			<button
+				type="button"
+				id="library-view"
+				class="btn-cyber px-3 py-2 text-xs"
+				data-label-list={l.view_list}
+				data-label-enter={l.view_3d}
+			>
+				{l.view_list}
+			</button>
+			<a
+				href={libraryPath(otherLocale)}
+				lang={otherLocale}
+				hreflang={otherLocale}
+				class="font-mono text-sm font-bold uppercase"
+			>
+				{otherLocale.toUpperCase()}
+				<span class="sr-only">{t.a11y.switch_language}</span>
+			</a>
+			<MotionToggle locale={locale} />
+		</div>
+	</div>
+
+	<!-- 3D view -->
+	<div id="library-stage" class="library-stage">
+		<canvas id="library-canvas" class="h-full w-full" aria-hidden="true"></canvas>
+
+		<p class="library-hint font-mono text-xs" id="library-hint">
+			<span class="hint-mouse">{l.hint_mouse}</span>
+			<span class="hint-touch">{l.hint_touch}</span>
+		</p>
+
+		<div class="library-nav flex gap-3">
+			<button type="button" id="library-prev" class="btn-cyber library-step">
+				<span aria-hidden="true">←</span>
+				<span class="sr-only">{l.previous}</span>
+			</button>
+			<button type="button" id="library-next" class="btn-cyber library-step">
+				<span aria-hidden="true">→</span>
+				<span class="sr-only">{l.next}</span>
+			</button>
+		</div>
+
+		<div aria-live="polite">
+			<section id="library-card" class="library-card cyber-panel" aria-label={l.selected} hidden>
+				<div class="library-card-bar flex items-center justify-between gap-3 px-4 py-1">
+					<p class="font-mono text-xs font-bold tracking-widest uppercase" data-card="kind"></p>
+					<button type="button" id="library-close" class="px-2 font-mono text-base font-bold">
+						<span aria-hidden="true">✕</span>
+						<span class="sr-only">{l.close}</span>
+					</button>
+				</div>
+				<div class="space-y-3 p-4 md:p-6">
+					<h2 class="text-lg break-words md:text-2xl" data-card="title"></h2>
+					<p class="font-mono text-xs text-[var(--color-muted)]" data-card="meta"></p>
+					<p data-card="text"></p>
+					<a class="btn-cyber btn-cyber-filled no-underline" data-card="action">
+						<span data-card="action-label"></span>
+						<span class="ml-2" aria-hidden="true" data-card="action-icon"></span>
+						<span class="sr-only" data-card="new-tab">
+							{t.a11y.new_tab}
+						</span>
+					</a>
+				</div>
+			</section>
+		</div>
+	</div>
+
+	<!-- List view, and data source of the 3D view -->
+	<div id="library-list" class="library-list mx-auto max-w-4xl px-6 py-12">
+		<section aria-labelledby="library-articles" data-shelf={l.articles} data-side="left">
+			<h2 id="library-articles" class="mb-6 text-2xl md:text-3xl">
+				{l.articles}
+			</h2>
+			{articles.length === 0 && <p class="text-[var(--color-muted)]">{l.empty_articles}</p>}
+			<ul class="space-y-4">
+				{articles.map(({ slug, lang, entry }) => (
+					<li
+						id={`blog-${slug}`}
+						class="cyber-panel scroll-mt-6 p-5"
+						lang={lang === locale ? undefined : lang}
+						data-volume="article"
+						data-kind={l.article}
+						data-action={l.read}
+					>
+						<p class="font-mono text-xs text-[var(--color-muted)]" data-meta>
+							{[formatDate(entry.data.date, locale), ...entry.data.tags].join(' · ')}
+						</p>
+						<h3 class="mt-1 text-lg">
+							<a href={`${libraryPath(locale)}/${slug}`}>{entry.data.title}</a>
+						</h3>
+						<p class="mt-2" data-text>
+							{entry.data.description}
+						</p>
+					</li>
+				))}
+			</ul>
+		</section>
+
+		<section class="mt-16" aria-labelledby="library-links">
+			<h2 id="library-links" class="mb-6 text-2xl md:text-3xl">
+				{l.links}
+			</h2>
+			{links.length === 0 && <p class="text-[var(--color-muted)]">{l.empty_links}</p>}
+			{linkGroups.map((group) => (
+				<div class="mb-10" data-shelf={group.label} data-side="right">
+					<h3 class="neon-text-alt mb-4 font-mono text-base">{group.label}</h3>
+					<ul class="space-y-4">
+						{group.links.map(({ id, data }) => (
+							<li
+								id={`link-${id}`}
+								class="cyber-panel scroll-mt-6 p-5"
+								data-volume="link"
+								data-kind={l.link}
+								data-action={l.visit}
+							>
+								<p class="font-mono text-xs text-[var(--color-muted)]" data-meta>
+									{hostOf(data.url)} · {formatDate(data.date, locale)}
+								</p>
+								<h4 class="mt-1 text-lg">
+									<a href={data.url} target="_blank" rel="noopener noreferrer">
+										<span data-title>{data.title}</span>
+										<span class="sr-only">{t.a11y.new_tab}</span>
+									</a>
+								</h4>
+								{data.note && (
+									<p class="mt-2" data-text>
+										{data.note[locale]}
+									</p>
+								)}
+							</li>
+						))}
+					</ul>
+				</div>
+			))}
+		</section>
+	</div>
+</BaseLayout>
+
+<style>
+	.library-bar {
+		position: relative;
+		z-index: 10;
+		border-bottom: 1px solid var(--color-border);
+	}
+
+	.library-stage,
+	:global(html:not([data-library])) #library-view,
+	:global(html[data-library='unsupported']) #library-view,
+	:global(html[data-library='3d']) .library-list {
+		display: none;
+	}
+
+	:global(html[data-library='3d']) .library-stage {
+		display: block;
+		position: fixed;
+		inset: 0;
+		overflow: hidden;
+	}
+
+	:global(html[data-library='3d']) .library-bar {
+		border-bottom: 0;
+		background: linear-gradient(to bottom, rgb(5 4 11 / 0.85), transparent);
+	}
+
+	:global(html[data-library='3d']),
+	:global(html[data-library='3d'] body) {
+		overflow: hidden;
+		overscroll-behavior: none;
+	}
+
+	#library-canvas {
+		display: block;
+		cursor: grab;
+		touch-action: none;
+		user-select: none;
+		opacity: 0;
+		transition: opacity 0.8s ease;
+	}
+
+	#library-canvas[data-ready] {
+		opacity: 1;
+	}
+
+	#library-canvas[data-dragging] {
+		cursor: grabbing;
+	}
+
+	#library-canvas[data-hover] {
+		cursor: pointer;
+	}
+
+	.library-hint {
+		position: absolute;
+		left: 1.5rem;
+		bottom: 1.75rem;
+		max-width: calc(100% - 13rem);
+		pointer-events: none;
+		color: var(--color-fg);
+		text-shadow: 0 0 6px var(--color-bg);
+		transition: opacity 0.6s ease;
+	}
+
+	.library-hint[data-done] {
+		opacity: 0;
+	}
+
+	.hint-touch {
+		display: none;
+	}
+
+	@media (pointer: coarse) {
+		.hint-mouse {
+			display: none;
+		}
+
+		.hint-touch {
+			display: inline;
+		}
+	}
+
+	.library-nav {
+		position: absolute;
+		right: 1.5rem;
+		bottom: 1.5rem;
+	}
+
+	.library-step {
+		padding: 0.6rem 1.1rem;
+		background-color: rgb(5 4 11 / 0.8);
+	}
+
+	.library-step:hover {
+		background-color: var(--btn-line);
+	}
+
+	.library-card {
+		position: absolute;
+		top: 50%;
+		right: 1.5rem;
+		width: min(26rem, 40vw);
+		max-height: calc(100% - 11rem);
+		overflow-y: auto;
+		transform: translateY(-50%);
+		background-color: rgb(13 11 26 / 0.92);
+		--panel-line: var(--card-color, var(--color-accent-alt));
+	}
+
+	.library-card-bar {
+		background-color: var(--card-color, var(--color-accent-alt));
+		color: var(--color-ink);
+	}
+
+	.library-card-bar button {
+		cursor: pointer;
+	}
+
+	.library-card-bar button:focus-visible {
+		outline-color: var(--color-ink);
+		outline-offset: -2px;
+	}
+
+	.library-card [data-card='text']:empty {
+		display: none;
+	}
+
+	/* Phones: the card becomes a bottom sheet above the arrows */
+	@media (max-width: 767px) {
+		.library-card {
+			top: auto;
+			right: 1rem;
+			bottom: 5.5rem;
+			left: 1rem;
+			width: auto;
+			max-height: 45%;
+			transform: none;
+		}
+
+		.library-hint {
+			left: 1rem;
+			bottom: 1.25rem;
+		}
+
+		.library-nav {
+			right: 1rem;
+			bottom: 1.25rem;
+		}
+	}
+</style>
+
+<script>
+	import { setupLibrary } from '../scripts/library/view';
+
+	setupLibrary();
+</script>

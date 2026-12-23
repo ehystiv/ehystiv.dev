@@ -15,7 +15,7 @@ npm run format       # auto-format with prettier
 
 ## Architecture
 
-**Stack:** Astro (SSR, `output: 'server'`) + TypeScript + Tailwind CSS v4, deployed on Vercel via `@astrojs/vercel` with ISR (6-hour cache, `isr.expiration` in `astro.config.mjs`). No client-side framework: the page ships zero JS by default; the few interactions are vanilla TypeScript `<script>` blocks bundled by Astro.
+**Stack:** Astro (SSR, `output: 'server'`) + TypeScript + Tailwind CSS v4, deployed on Vercel via `@astrojs/vercel` with ISR (6-hour cache, `isr.expiration` in `astro.config.mjs`). No client-side framework: the page ships zero JS by default; the few interactions are vanilla TypeScript `<script>` blocks bundled by Astro. The only client dependency is `three`, loaded on demand by `/library`.
 
 ### Routing & i18n
 
@@ -25,6 +25,7 @@ Native Astro i18n (`i18n` key in `astro.config.mjs`): `defaultLocale: 'it'`, loc
 - `src/pages/en/index.astro` → `/en` (English)
 - `src/pages/personal.astro` → `/personal` (Italian)
 - `src/pages/en/personal.astro` → `/en/personal` (English)
+- `src/pages/library/` and `src/pages/en/library/` → `/library`, `/library/{slug}` and the English counterparts
 
 All pages are thin wrappers rendering a shared component (`src/components/HomePage.astro`, `src/components/PersonalPage.astro`), which reads the active locale from `Astro.currentLocale` and passes it down to the layout and components as a prop. `/it` 301-redirects to `/` via the `redirects` config.
 
@@ -62,6 +63,16 @@ Project entries are hardcoded in `src/data/projects.ts` as a typed `Project[]` a
 - **Image optimization** — the originals (~4000px, 3–8 MB each) are never sent to the browser. Grid thumbnails use `<Picture>` from `astro:assets` (AVIF 400/800/1200w with WebP fallback, `sizes` matching the 1/2/3-column grid; first row `eager` + `fetchpriority=high`), the lightbox gets a 2000px WebP from `getImage()` via `data-full`. Both `personal.astro` pages are `export const prerender = true` so the variants are generated once at build time (cold build ~2 min, then cached in `node_modules/.astro`). Keep it that way when adding photos: don't use `photo.image.src` directly.
 - **Books read** — `BooksSection.astro`, data in `src/data/books.ts` (`Book[]`: title, optional author, optional ISBN, optional year read, optional `coverUrl`, optional local `cover`), generated from the book tracker CSV export (books only, no comics). Covers are tried in order: local file in `src/assets/books/`, `coverUrl`, Open Library by ISBN (hosts in `image.remotePatterns` in `astro.config.mjs`), optimized at build time; if all fail falls back to a typographic placeholder instead of breaking the build. Cards are inventory-style "data files"; a vanilla year filter (`aria-pressed` buttons, plus "undated") toggles `hidden` on `[data-book]`.
 - **Blog** — the section renders only when `PUBLIC_BLOG_ENABLED=true` is set (public env var, inlined at build time). Until then it is completely absent from the markup.
+
+### Library page (blog + saved links)
+
+`/library` is a virtual library in a 3D cyberspace: articles on the left shelves, saved links on the right ones. It is **unlisted on purpose**: nothing in the site links to it and both the page and the articles are `noindex` (`noindex` prop of `BaseLayout`). Don't add links to it, and don't list it in `robots.txt`, which would reveal the address.
+
+- **Content** — Astro content collections (`src/content.config.ts`). Articles: `src/content/blog/{it,en}/{slug}.md`, same slug for the two translations; a missing translation falls back to the other language with a notice. Links: `src/content/links/links.yaml`; categories (= groups of shelves) in `src/data/library.ts`. Queries go through `src/lib/library.ts`: entries with `draft: true` show in dev and on Vercel previews (`VERCEL_ENV=preview`), never in production.
+- **List first** — `LibraryPage.astro` renders a semantic list; `src/scripts/library/volumes.ts` reads the 3D volumes from that same DOM (`data-shelf`, `data-volume`, `data-meta`, `data-text`). An inline script sets `html[data-library]` (`3d` / `list` / `unsupported`) before paint: the list is shown without JS or WebGL 2, and by default under `prefers-reduced-motion`. The choice is stored in `localStorage['library-view']`.
+- **3D** — `view.ts` (view switch, card, URL hash) imports `engine.ts` (three.js: camera, input, bloom) on demand, so no other page downloads it. `world.ts` builds the scene, all procedural; `textures.ts` draws covers and signs on canvas. With motion off the scene is still and the camera jumps, rendering only when something changes. On slow devices the engine lowers the resolution, then turns the bloom off.
+- **Deep links** — `/library#blog-{slug}` and `/library#link-{id}` open in front of that volume.
+- `BaseLayout` has a `bare` prop (no header/footer) used here; `MotionToggle.astro` is shared with `Header.astro`.
 
 ### Analytics
 
