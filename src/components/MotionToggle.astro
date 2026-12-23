@@ -1,0 +1,75 @@
+---
+// Pause/resume every animation on the site (WCAG 2.2.2), remembered in localStorage.
+// Render it once per page: it is looked up by id.
+import { translations, type Locale } from '../i18n/translations';
+
+interface Props {
+	locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = translations[locale];
+---
+
+<button
+	id="motion-toggle"
+	type="button"
+	class="motion-toggle flex items-center gap-1.5 border border-current px-2 py-0.5 font-mono text-xs font-bold uppercase"
+	aria-pressed="false"
+	title={t.a11y.pause_animations}
+	data-label-pause={t.a11y.pause_animations}
+	data-label-play={t.a11y.play_animations}
+>
+	<svg class="icon-pause h-3 w-3" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
+		<rect x="2" y="1" width="3" height="10"></rect>
+		<rect x="7" y="1" width="3" height="10"></rect>
+	</svg>
+	<svg class="icon-play h-3 w-3" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
+		<path d="M2 1L11 6L2 11Z"></path>
+	</svg>
+	<span aria-hidden="true">FX</span>
+	<span class="sr-only">{t.a11y.pause_animations}</span>
+</button>
+
+<style>
+	.motion-toggle:focus-visible {
+		outline-color: currentColor;
+		outline-offset: 2px;
+	}
+
+	.motion-toggle .icon-play,
+	:global(html[data-motion='paused']) .motion-toggle .icon-pause {
+		display: none;
+	}
+
+	:global(html[data-motion='paused']) .motion-toggle .icon-play {
+		display: block;
+	}
+</style>
+
+<script>
+	// Pause / resume animations: aria-pressed reflects the paused state
+	const motionToggle = document.getElementById('motion-toggle');
+
+	if (motionToggle) {
+		const root = document.documentElement;
+		const sync = () => {
+			const paused = root.dataset.motion === 'paused';
+			motionToggle.setAttribute('aria-pressed', String(paused));
+			motionToggle.title =
+				(paused ? motionToggle.dataset.labelPlay : motionToggle.dataset.labelPause) ?? '';
+		};
+		motionToggle.addEventListener('click', () => {
+			const paused = root.dataset.motion !== 'paused';
+			if (paused) root.dataset.motion = 'paused';
+			else delete root.dataset.motion;
+			try {
+				localStorage.setItem('motion', paused ? 'paused' : 'on');
+			} catch {
+				// storage unavailable: the choice lasts for this page only
+			}
+			sync();
+		});
+		sync();
+	}
+</script>

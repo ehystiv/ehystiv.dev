@@ -23,6 +23,14 @@ npm run build
 
 The build output is generated for Vercel (`.vercel/output/`) via `@astrojs/vercel`, with ISR enabled. To preview the production behavior locally, use the [Vercel CLI](https://vercel.com/docs/cli): `vercel dev`.
 
+## Articles and saved links
+
+- Article: add `src/content/blog/it/{slug}.md` (and `src/content/blog/en/{slug}.md` for the translation).
+- Saved link: add an entry to `src/content/links/links.yaml`.
+- `draft: true` keeps an entry off the public site; it still shows locally and on Vercel previews.
+
+They appear in the 3D library at `/library`, which is not linked from the rest of the site.
+
 ## Environment variables
 
 Copy `.env.example` (or create `.env`) with:

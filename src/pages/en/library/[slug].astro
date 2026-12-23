@@ -1,0 +1,17 @@
+---
+// Prerendered: see src/lib/library.ts for how drafts are filtered
+export const prerender = true;
+
+import ArticlePage from '../../../components/ArticlePage.astro';
+import { getArticles } from '../../../lib/library';
+
+export const getStaticPaths = async () =>
+	(await getArticles('en')).map((article) => ({
+		params: { slug: article.slug },
+		props: { article }
+	}));
+
+const { article } = Astro.props;
+---
+
+<ArticlePage article={article} />
