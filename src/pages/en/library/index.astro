@@ -1,12 +1,12 @@
 ---
-// Not linked from the rest of the site: reachable only by its address.
-// Rendered on the server (ISR), so new links show up without a deploy.
+// Rendered on the server (ISR), so new links and stars show up without a deploy.
 import LibraryPage from '../../../components/LibraryPage.astro';
+import { getInspirations } from '../../../lib/github';
 import { getLinks } from '../../../lib/raindrop';
 
-const links = await getLinks();
+const [links, inspirations] = await Promise.all([getLinks(), getInspirations()]);
 // With an error status Vercel keeps serving the previous copy of the page and retries soon
-if (!links) Astro.response.status = 503;
+if (!links || !inspirations) Astro.response.status = 503;
 ---
 
-<LibraryPage links={links} />
+<LibraryPage links={links} inspirations={inspirations} />

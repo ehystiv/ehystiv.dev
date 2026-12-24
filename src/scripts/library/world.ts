@@ -29,7 +29,8 @@ import {
 	SHELF_DEPTH,
 	SHELF_X,
 	type Floorplan,
-	type Volume
+	type Volume,
+	type VolumeType
 } from './volumes';
 
 export interface Palette {
@@ -38,6 +39,9 @@ export interface Palette {
 	hot: string;
 	bg: string;
 }
+
+export const colorOf = (type: VolumeType, palette: Palette) =>
+	({ article: palette.accent, link: palette.alt, inspiration: palette.hot })[type];
 
 export interface Cover {
 	volume: Volume;
@@ -415,8 +419,8 @@ export const createWorld = (plan: Floorplan, palette: Palette, small: boolean): 
 
 	/* ---------- Signs over the shelves ---------- */
 	const signs = new Group();
-	for (const { label, side, z } of plan.signs) {
-		const { texture, ratio } = signTexture(label, side < 0 ? palette.accent : palette.alt);
+	for (const { label, type, side, z } of plan.signs) {
+		const { texture, ratio } = signTexture(label, colorOf(type, palette));
 		// Long names shrink instead of crossing the aisle
 		const width = Math.min(0.36 * ratio, 1.25);
 		const sign = new Mesh(
@@ -438,9 +442,9 @@ export const createWorld = (plan: Floorplan, palette: Palette, small: boolean): 
 	/* ---------- Real volumes ---------- */
 	const coverGeometry = new BoxGeometry(COVER_W, COVER_H, 0.06);
 	const covers = plan.volumes.map((volume): Cover => {
-		const color = volume.type === 'article' ? palette.accent : palette.alt;
+		const color = colorOf(volume.type, palette);
 		const edge = new MeshBasicMaterial({ color });
-		const face = new MeshBasicMaterial({ map: coverTexture(volume, color) });
+		const face = new MeshBasicMaterial({ map: coverTexture(volume, color, small ? 0.75 : 1) });
 		const mesh = new Mesh(coverGeometry, [edge, edge, edge, edge, face, edge]);
 		mesh.position.set(volume.x, volume.y, volume.z);
 		mesh.rotation.y = volume.rotation;
