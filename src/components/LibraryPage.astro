@@ -5,9 +5,16 @@
 import Logo from './Logo.astro';
 import MotionToggle from './MotionToggle.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { linkCategories } from '../data/library';
 import { translations, type Locale } from '../i18n/translations';
-import { formatDate, getArticles, getLinks, libraryPath } from '../lib/library';
+import { formatDate, getArticles, libraryPath } from '../lib/library';
+import type { SavedLink } from '../lib/raindrop';
+
+interface Props {
+	/** null when Raindrop.io can't be read. */
+	links: SavedLink[] | null;
+}
+
+const { links } = Astro.props;
 
 const locale = (Astro.currentLocale ?? 'it') as Locale;
 const t = translations[locale];
@@ -15,15 +22,6 @@ const l = t.library;
 
 const otherLocale: Locale = locale === 'it' ? 'en' : 'it';
 const articles = await getArticles(locale);
-const links = await getLinks();
-
-const linkGroups = linkCategories
-	.map(({ id, label }) => ({
-		id,
-		label: label[locale],
-		links: links.filter((link) => link.data.category === id)
-	}))
-	.filter((group) => group.links.length > 0);
 
 const hostOf = (url: string) => new URL(url).hostname.replace(/^www\./, '');
 ---
@@ -182,42 +180,39 @@ const hostOf = (url: string) => new URL(url).hostname.replace(/^www\./, '');
 			</ul>
 		</section>
 
-		<section class="mt-16" aria-labelledby="library-links">
+		<section class="mt-16" aria-labelledby="library-links" data-shelf={l.links} data-side="right">
 			<h2 id="library-links" class="mb-6 text-2xl md:text-3xl">
 				{l.links}
 			</h2>
-			{links.length === 0 && <p class="text-[var(--color-muted)]">{l.empty_links}</p>}
-			{linkGroups.map((group) => (
-				<div class="mb-10" data-shelf={group.label} data-side="right">
-					<h3 class="neon-text-alt mb-4 font-mono text-base">{group.label}</h3>
-					<ul class="space-y-4">
-						{group.links.map(({ id, data }) => (
-							<li
-								id={`link-${id}`}
-								class="cyber-panel scroll-mt-6 p-5"
-								data-volume="link"
-								data-kind={l.link}
-								data-action={l.visit}
-							>
-								<p class="font-mono text-xs text-[var(--color-muted)]" data-meta>
-									{hostOf(data.url)} · {formatDate(data.date, locale)}
-								</p>
-								<h4 class="mt-1 text-lg">
-									<a href={data.url} target="_blank" rel="noopener noreferrer">
-										<span data-title>{data.title}</span>
-										<span class="sr-only">{t.a11y.new_tab}</span>
-									</a>
-								</h4>
-								{data.note && (
-									<p class="mt-2" data-text>
-										{data.note[locale]}
-									</p>
-								)}
-							</li>
-						))}
-					</ul>
-				</div>
-			))}
+			{!links?.length && (
+				<p class="text-[var(--color-muted)]">{links ? l.empty_links : l.links_error}</p>
+			)}
+			<ul class="space-y-4">
+				{links?.map(({ id, title, url, date, excerpt }) => (
+					<li
+						id={`link-${id}`}
+						class="cyber-panel scroll-mt-6 p-5"
+						data-volume="link"
+						data-kind={l.link}
+						data-action={l.visit}
+					>
+						<p class="font-mono text-xs text-[var(--color-muted)]" data-meta>
+							{hostOf(url)} · {formatDate(date, locale)}
+						</p>
+						<h3 class="mt-1 text-lg break-words">
+							<a href={url} target="_blank" rel="noopener noreferrer">
+								<span data-title>{title}</span>
+								<span class="sr-only">{t.a11y.new_tab}</span>
+							</a>
+						</h3>
+						{excerpt && (
+							<p class="mt-2 break-words" data-text>
+								{excerpt}
+							</p>
+						)}
+					</li>
+				))}
+			</ul>
 		</section>
 	</div>
 </BaseLayout>

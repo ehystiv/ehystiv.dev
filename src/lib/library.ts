@@ -8,7 +8,7 @@ export interface Article {
 	entry: CollectionEntry<'blog'>;
 }
 
-// VERCEL_ENV is set by Vercel at build time; the library pages are prerendered
+// VERCEL_ENV is set by Vercel both at build time (articles) and at runtime (/library)
 const showDrafts = import.meta.env.DEV || process.env.VERCEL_ENV === 'preview';
 
 const isVisible = ({ data }: { data: { draft: boolean } }) => showDrafts || !data.draft;
@@ -25,8 +25,6 @@ export const getArticles = async (locale: Locale): Promise<Article[]> => {
 	}
 	return [...bySlug.values()].sort((a, b) => newestFirst(a.entry, b.entry));
 };
-
-export const getLinks = async () => (await getCollection('links', isVisible)).sort(newestFirst);
 
 export const libraryPath = (locale: Locale) => (locale === 'it' ? '/library' : '/en/library');
 
