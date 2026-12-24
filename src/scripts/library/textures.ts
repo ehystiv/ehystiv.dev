@@ -29,16 +29,17 @@ const createCanvas = (width: number, height: number) => {
 	return [canvas, canvas.getContext('2d') as CanvasRenderingContext2D] as const;
 };
 
-// Breaks the text into lines that fit, splitting words longer than a line
+// Breaks the text into lines that fit, after spaces and hyphens (repository names are full of them),
+// splitting words longer than a line
 const wrap = (ctx: CanvasRenderingContext2D, value: string, width: number) => {
 	const lines: string[] = [];
 	let line = '';
-	for (let word of value.split(' ')) {
-		if (ctx.measureText(line ? `${line} ${word}` : word).width <= width) {
-			line = line ? `${line} ${word}` : word;
+	for (let word of value.split(/(?<=[ -])/)) {
+		if (ctx.measureText((line + word).trimEnd()).width <= width) {
+			line += word;
 			continue;
 		}
-		if (line) lines.push(line);
+		if (line) lines.push(line.trimEnd());
 		while (ctx.measureText(word).width > width) {
 			let cut = word.length - 1;
 			while (cut > 1 && ctx.measureText(word.slice(0, cut)).width > width) cut--;
@@ -47,19 +48,23 @@ const wrap = (ctx: CanvasRenderingContext2D, value: string, width: number) => {
 		}
 		line = word;
 	}
-	if (line) lines.push(line);
+	if (line) lines.push(line.trimEnd());
 	return lines;
 };
 
 const clampLines = (lines: string[], max: number) =>
 	lines.length <= max ? lines : [...lines.slice(0, max - 1), `${lines[max - 1].slice(0, -1)}…`];
 
-/** Front cover of a volume: colored bar, title, first line of the metadata. */
-export const coverTexture = (volume: Volume, color: string) => {
+/**
+ * Front cover of a volume: colored bar, title, first line of the metadata.
+ * `scale` below 1 saves memory on phones, where a cover never fills that many pixels.
+ */
+export const coverTexture = (volume: Volume, color: string, scale: number) => {
 	const W = 512;
 	const H = 678;
 	const PAD = 36;
-	const [canvas, ctx] = createCanvas(W, H);
+	const [canvas, ctx] = createCanvas(Math.round(W * scale), Math.round(H * scale));
+	ctx.scale(scale, scale);
 
 	ctx.fillStyle = '#0b0918';
 	ctx.fillRect(0, 0, W, H);

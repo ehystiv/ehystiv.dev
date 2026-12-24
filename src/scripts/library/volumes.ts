@@ -1,8 +1,10 @@
 // Reads the volumes from the server-rendered list and gives each one a place on the shelves.
 
+export type VolumeType = 'article' | 'link' | 'inspiration';
+
 export interface Volume {
 	id: string;
-	type: 'article' | 'link';
+	type: VolumeType;
 	kind: string;
 	title: string;
 	meta: string;
@@ -19,6 +21,7 @@ export interface Volume {
 
 export interface Sign {
 	label: string;
+	type: VolumeType;
 	side: -1 | 1;
 	z: number;
 }
@@ -61,7 +64,12 @@ export const readFloorplan = (list: HTMLElement): Floorplan => {
 		const firstBay = used[sideName];
 		const items = [...shelf.querySelectorAll<HTMLElement>('[data-volume]')];
 
-		signs.push({ label: shelf.dataset.shelf ?? '', side, z: -firstBay * BAY });
+		signs.push({
+			label: shelf.dataset.shelf ?? '',
+			type: shelf.dataset.type as VolumeType,
+			side,
+			z: -firstBay * BAY
+		});
 		used[sideName] += Math.max(1, Math.ceil(items.length / PER_BAY));
 
 		items.forEach((item, i) => {
@@ -72,7 +80,7 @@ export const readFloorplan = (list: HTMLElement): Floorplan => {
 			const link = item.querySelector('a');
 			volumes.push({
 				id: item.id,
-				type: item.dataset.volume === 'link' ? 'link' : 'article',
+				type: shelf.dataset.type as VolumeType,
 				kind: item.dataset.kind ?? '',
 				title: text(item, '[data-title]') || text(item, 'a'),
 				meta: text(item, '[data-meta]'),

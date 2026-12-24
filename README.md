@@ -28,6 +28,7 @@ The build output is generated for Vercel (`.vercel/output/`) via `@astrojs/verce
 - Article: add `src/content/blog/it/{slug}.md` (and `src/content/blog/en/{slug}.md` for the translation).
 - Saved link: add it to the "Interesting" collection on [Raindrop.io](https://raindrop.io). It shows up within about 6 hours, without a deploy. The page shows the 48 newest links; subcollections and private notes are left out.
 - `draft: true` keeps an article off the public site; it still shows locally and on Vercel previews.
+- Inspiration: star a repository on GitHub. The page shows the 48 newest stars, refreshed like the links.
 
 They appear in the 3D library at `/library`, which is not linked from the rest of the site.
 

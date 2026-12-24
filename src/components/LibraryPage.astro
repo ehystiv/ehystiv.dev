@@ -1,5 +1,5 @@
 ---
-// Virtual library: articles and saved links as volumes on the shelves of a 3D cyberspace.
+// Virtual library: articles, saved links and inspirations as volumes on the shelves of a 3D cyberspace.
 // The server renders a plain list; the 3D scene (src/scripts/library/) is an enhancement that reads
 // its volumes from that same list, so without JS, WebGL or motion the page is still complete.
 import Logo from './Logo.astro';
@@ -7,14 +7,17 @@ import MotionToggle from './MotionToggle.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { translations, type Locale } from '../i18n/translations';
 import { formatDate, getArticles, libraryPath } from '../lib/library';
+import type { Inspiration } from '../lib/github';
 import type { SavedLink } from '../lib/raindrop';
 
 interface Props {
 	/** null when Raindrop.io can't be read. */
 	links: SavedLink[] | null;
+	/** null when GitHub can't be read. */
+	inspirations: Inspiration[] | null;
 }
 
-const { links } = Astro.props;
+const { links, inspirations } = Astro.props;
 
 const locale = (Astro.currentLocale ?? 'it') as Locale;
 const t = translations[locale];
@@ -151,7 +154,12 @@ const hostOf = (url: string) => new URL(url).hostname.replace(/^www\./, '');
 			<p id="library-issue-detail" class="font-mono text-xs text-[var(--color-muted)]"></p>
 		</div>
 
-		<section aria-labelledby="library-articles" data-shelf={l.articles} data-side="left">
+		<section
+			aria-labelledby="library-articles"
+			data-shelf={l.articles}
+			data-type="article"
+			data-side="left"
+		>
 			<h2 id="library-articles" class="mb-6 text-2xl md:text-3xl">
 				{l.articles}
 			</h2>
@@ -162,7 +170,7 @@ const hostOf = (url: string) => new URL(url).hostname.replace(/^www\./, '');
 						id={`blog-${slug}`}
 						class="cyber-panel scroll-mt-6 p-5"
 						lang={lang === locale ? undefined : lang}
-						data-volume="article"
+						data-volume
 						data-kind={l.article}
 						data-action={l.read}
 					>
@@ -180,7 +188,13 @@ const hostOf = (url: string) => new URL(url).hostname.replace(/^www\./, '');
 			</ul>
 		</section>
 
-		<section class="mt-16" aria-labelledby="library-links" data-shelf={l.links} data-side="right">
+		<section
+			class="mt-16"
+			aria-labelledby="library-links"
+			data-shelf={l.links}
+			data-type="link"
+			data-side="right"
+		>
 			<h2 id="library-links" class="mb-6 text-2xl md:text-3xl">
 				{l.links}
 			</h2>
@@ -192,7 +206,7 @@ const hostOf = (url: string) => new URL(url).hostname.replace(/^www\./, '');
 					<li
 						id={`link-${id}`}
 						class="cyber-panel scroll-mt-6 p-5"
-						data-volume="link"
+						data-volume
 						data-kind={l.link}
 						data-action={l.visit}
 					>
@@ -208,6 +222,51 @@ const hostOf = (url: string) => new URL(url).hostname.replace(/^www\./, '');
 						{excerpt && (
 							<p class="mt-2 break-words" data-text>
 								{excerpt}
+							</p>
+						)}
+					</li>
+				))}
+			</ul>
+		</section>
+
+		<!-- In 3D it continues the left shelves, after the articles -->
+		<section
+			class="mt-16"
+			aria-labelledby="library-inspirations"
+			data-shelf={l.inspirations}
+			data-type="inspiration"
+			data-side="left"
+		>
+			<h2 id="library-inspirations" class="mb-3 text-2xl md:text-3xl">
+				{l.inspirations}
+			</h2>
+			<p class="mb-6 text-[var(--color-muted)]">{l.inspirations_intro}</p>
+			{!inspirations?.length && (
+				<p class="text-[var(--color-muted)]">
+					{inspirations ? l.empty_inspirations : l.inspirations_error}
+				</p>
+			)}
+			<ul class="space-y-4">
+				{inspirations?.map(({ id, name, owner, url, description, topics }) => (
+					<li
+						id={`star-${id}`}
+						class="cyber-panel scroll-mt-6 p-5"
+						data-volume
+						data-kind={l.inspiration}
+						data-action={l.visit_repo}
+					>
+						<p class="font-mono text-xs break-words text-[var(--color-muted)]" data-meta>
+							{[owner, ...topics].join(' · ')}
+						</p>
+						<h3 class="mt-1 text-lg break-words">
+							<a href={url} target="_blank" rel="noopener noreferrer">
+								<span data-title>{name}</span>
+								<span class="sr-only">{t.a11y.new_tab}</span>
+							</a>
+						</h3>
+						{description && (
+							<p class="mt-2 break-words" data-text>
+								{description}
 							</p>
 						)}
 					</li>

@@ -21,13 +21,6 @@ export const translations = {
 			spotlight_platforms: 'Disponibile per',
 			in_development: 'In sviluppo'
 		},
-		inspirations: {
-			pretitle: 'Cosa seguo',
-			title: 'INSPIRATIONS',
-			description:
-				'Una collezione curata di strumenti, librerie e progetti che trovo interessanti o che uso quotidianamente.',
-			show_more: 'Mostra altri'
-		},
 		about: {
 			pretitle: 'Chi sono',
 			title: 'ABOUT',
@@ -73,24 +66,31 @@ export const translations = {
 		},
 		nav: {
 			projects: 'Progetti',
-			inspirations: 'Inspirations',
 			about: 'About',
 			personal: 'Personal',
 			github: 'GitHub'
 		},
 		library: {
 			meta_title: 'Libreria | Stefano Bichicchi',
-			meta_description: 'Articoli e link salvati di Stefano Bichicchi.',
+			meta_description: 'Articoli, link salvati e progetti che ispirano Stefano Bichicchi.',
 			title: 'LIBRERIA',
 			articles: 'Articoli',
 			links: 'Link salvati',
+			inspirations: 'Inspirations',
 			article: 'Articolo',
 			link: 'Link',
+			inspiration: 'Progetto',
 			read: 'Leggi',
 			visit: 'Apri il link',
+			visit_repo: 'Apri su GitHub',
+			inspirations_intro:
+				'Una collezione curata di strumenti, librerie e progetti che trovo interessanti o che uso quotidianamente.',
 			empty_articles: 'Nessun articolo, per ora.',
 			empty_links: 'Nessun link salvato, per ora.',
 			links_error: 'I link salvati non sono raggiungibili. Riprova tra qualche minuto.',
+			empty_inspirations: 'Nessun progetto, per ora.',
+			inspirations_error:
+				'I progetti su GitHub non sono raggiungibili. Riprova tra qualche minuto.',
 			view_list: 'Elenco',
 			view_3d: 'Entra in 3D',
 			previous: 'Volume precedente',
@@ -212,13 +212,6 @@ export const translations = {
 			spotlight_platforms: 'Available for',
 			in_development: 'In development'
 		},
-		inspirations: {
-			pretitle: 'What I follow',
-			title: 'INSPIRATIONS',
-			description:
-				'A curated collection of tools, libraries, and projects I find interesting or use daily.',
-			show_more: 'Show more'
-		},
 		about: {
 			pretitle: 'Who I am',
 			title: 'ABOUT',
@@ -264,24 +257,30 @@ export const translations = {
 		},
 		nav: {
 			projects: 'Projects',
-			inspirations: 'Inspirations',
 			about: 'About',
 			personal: 'Personal',
 			github: 'GitHub'
 		},
 		library: {
 			meta_title: 'Library | Stefano Bichicchi',
-			meta_description: 'Articles and saved links by Stefano Bichicchi.',
+			meta_description: 'Articles, saved links and projects that inspire Stefano Bichicchi.',
 			title: 'LIBRARY',
 			articles: 'Articles',
 			links: 'Saved links',
+			inspirations: 'Inspirations',
 			article: 'Article',
 			link: 'Link',
+			inspiration: 'Project',
 			read: 'Read',
 			visit: 'Open the link',
+			visit_repo: 'Open on GitHub',
+			inspirations_intro:
+				'A curated collection of tools, libraries, and projects I find interesting or use daily.',
 			empty_articles: 'No articles yet.',
 			empty_links: 'No saved links yet.',
 			links_error: 'The saved links cannot be reached. Try again in a few minutes.',
+			empty_inspirations: 'No projects yet.',
+			inspirations_error: 'The projects on GitHub cannot be reached. Try again in a few minutes.',
 			view_list: 'List',
 			view_3d: 'Enter 3D',
 			previous: 'Previous volume',

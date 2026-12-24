@@ -16,7 +16,7 @@ import { motionDisabled } from '../glitch-text';
 import { createCat } from './cat';
 import { loadFonts } from './textures';
 import type { Floorplan } from './volumes';
-import { createWorld, type Cover, type Palette } from './world';
+import { colorOf, createWorld, type Cover, type Palette } from './world';
 
 const EYE = 1.62;
 const START_Z = 4.4;
@@ -168,10 +168,7 @@ export const createEngine = async (options: EngineOptions): Promise<Engine> => {
 			// The edges take the pure color: dimmer, or the bloom would hide the cover
 			const amount = light * uniforms.reveal.value * (face === 4 ? 1 : 0.7);
 			if (face === 4) material.color.setScalar(amount);
-			else
-				material.color
-					.set(volume.type === 'article' ? palette.accent : palette.alt)
-					.multiplyScalar(amount);
+			else material.color.set(colorOf(volume.type, palette)).multiplyScalar(amount);
 		});
 	};
 

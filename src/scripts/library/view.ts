@@ -1,10 +1,16 @@
 // Library page: switches between list and 3D, and drives the card of the selected volume.
 // three.js is downloaded only when the 3D view is actually shown.
 import type { Engine, Target } from './engine';
-import { readFloorplan } from './volumes';
+import { readFloorplan, type VolumeType } from './volumes';
 
 type View = '3d' | 'list' | 'unsupported';
 type Issue = 'webgl' | 'privacy' | 'error';
+
+const CARD_COLORS: Record<VolumeType, string> = {
+	article: 'var(--color-accent)',
+	link: 'var(--color-accent-alt)',
+	inspiration: 'var(--color-accent-hot)'
+};
 
 const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -33,23 +39,20 @@ export const setupLibrary = () => {
 	const fillCard = (index: number) => {
 		cardPart('action').hidden = false;
 		const volume = volumes[index];
-		const isLink = volume.type === 'link';
-		card.style.setProperty(
-			'--card-color',
-			isLink ? 'var(--color-accent-alt)' : 'var(--color-accent)'
-		);
+		const isExternal = volume.type !== 'article';
+		card.style.setProperty('--card-color', CARD_COLORS[volume.type]);
 		card.lang = volume.lang;
 		cardPart('kind').textContent = volume.kind;
 		cardPart('title').textContent = volume.title;
 		cardPart('meta').textContent = volume.meta;
 		cardPart('text').textContent = volume.text;
 		cardPart('action-label').textContent = volume.action;
-		cardPart('action-icon').textContent = isLink ? '↗' : '→';
-		cardPart('new-tab').hidden = !isLink;
+		cardPart('action-icon').textContent = isExternal ? '↗' : '→';
+		cardPart('new-tab').hidden = !isExternal;
 		const action = cardPart<HTMLAnchorElement>('action');
 		action.href = volume.href;
-		action.target = isLink ? '_blank' : '';
-		action.rel = isLink ? 'noopener noreferrer' : '';
+		action.target = isExternal ? '_blank' : '';
+		action.rel = isExternal ? 'noopener noreferrer' : '';
 	};
 
 	// Easter egg: the cat hiding in the 3D view (cat.ts)
