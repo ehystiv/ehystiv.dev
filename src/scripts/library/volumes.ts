@@ -1,6 +1,10 @@
 // Reads the volumes from the server-rendered list and gives each one a place on the shelves.
+// The aisle has no end: when a side has shown all its volumes, it starts over.
 
 export type VolumeType = 'article' | 'link' | 'inspiration';
+
+/** Rows of shelves: left wall, island in the middle of the aisle, right wall. */
+export type Side = -1 | 0 | 1;
 
 export interface Volume {
 	id: string;
@@ -12,38 +16,47 @@ export interface Volume {
 	href: string;
 	action: string;
 	lang: string;
-	/** World position of the cover and rotation around the vertical axis. */
+	side: Side;
+	/** World position of the cover, rotation around the vertical axis, then how much it leans back. */
 	x: number;
 	y: number;
 	z: number;
 	rotation: number;
+	tilt: number;
 }
 
 export interface Sign {
 	label: string;
 	type: VolumeType;
-	side: -1 | 1;
+	side: Side;
 	z: number;
 }
 
 export interface Floorplan {
 	volumes: Volume[];
 	signs: Sign[];
-	bays: number;
-	/** Z of the far end of the shelves (they start at 0 and grow toward -Z). */
-	end: number;
+	/** Length (meters) after which each side starts over. */
+	periods: Record<Side, number>;
 }
 
 export const BAY = 3.4;
 /** Distance of the shelf fronts from the middle of the aisle. */
-export const SHELF_X = 2.1;
+export const SHELF_X = 2.6;
 export const SHELF_DEPTH = 0.5;
 export const BOARDS = [0.12, 1.1, 2.08, 3.06];
 export const COVER_W = 0.68;
 export const COVER_H = 0.9;
+export const COLUMNS = 3;
+/**
+ * The island is low, so that the whole library stays in view: spines on both sides and, on top, pairs of
+ * covers on reading stands, turned toward whoever walks in.
+ */
+export const ISLAND = { halfWidth: 0.74, base: 0.06, top: 0.6, tilt: 0.9 };
+
+/** How far from the visitor the shelves exist: beyond this they have not taken shape yet. */
+export const REACH = 24;
 
 const MIN_BAYS = 5;
-const COLUMNS = 3;
 /** Shelves used in each bay: eye level first, then the one above. */
 const ROWS = [1, 2];
 const PER_BAY = COLUMNS * ROWS.length;
@@ -53,15 +66,30 @@ const TURN = 0.6;
 const text = (root: Element, selector: string) =>
 	root.querySelector(selector)?.textContent?.trim().replace(/\s+/g, ' ') ?? '';
 
+const SIDES: Record<string, Side> = { left: -1, center: 0, right: 1 };
+
+const onWall = (side: -1 | 1, row: number) => ({
+	x: side * (SHELF_X - 0.16),
+	y: BOARDS[ROWS[row]] + COVER_H / 2 + 0.03,
+	rotation: -side * (Math.PI / 2 - TURN),
+	tilt: 0
+});
+
+const onIsland = (side: -1 | 1) => ({
+	x: side * (COVER_W / 2 + 0.02),
+	y: ISLAND.top + (COVER_H / 2) * Math.cos(ISLAND.tilt) + 0.05,
+	rotation: 0,
+	tilt: ISLAND.tilt
+});
+
 export const readFloorplan = (list: HTMLElement): Floorplan => {
 	const volumes: Volume[] = [];
 	const signs: Sign[] = [];
-	const used = { left: 0, right: 0 };
+	const used: Record<Side, number> = { [-1]: 0, 0: 0, 1: 0 };
 
 	list.querySelectorAll<HTMLElement>('[data-shelf]').forEach((shelf) => {
-		const sideName = shelf.dataset.side === 'right' ? 'right' : 'left';
-		const side = sideName === 'left' ? -1 : 1;
-		const firstBay = used[sideName];
+		const side = SIDES[shelf.dataset.side ?? ''] ?? -1;
+		const firstBay = used[side];
 		const items = [...shelf.querySelectorAll<HTMLElement>('[data-volume]')];
 
 		signs.push({
@@ -70,13 +98,16 @@ export const readFloorplan = (list: HTMLElement): Floorplan => {
 			side,
 			z: -firstBay * BAY
 		});
-		used[sideName] += Math.max(1, Math.ceil(items.length / PER_BAY));
+		used[side] += Math.max(1, Math.ceil(items.length / PER_BAY));
 
 		items.forEach((item, i) => {
 			const slot = i % PER_BAY;
 			const bay = firstBay + Math.floor(i / PER_BAY);
-			const column = slot % COLUMNS;
-			const row = ROWS[Math.floor(slot / COLUMNS)];
+			// Walls: a row of covers, then the one above. Island: two by two
+			const [column, row] =
+				side === 0
+					? [Math.floor(slot / 2), slot % 2]
+					: [slot % COLUMNS, Math.floor(slot / COLUMNS)];
 			const link = item.querySelector('a');
 			volumes.push({
 				id: item.id,
@@ -88,14 +119,24 @@ export const readFloorplan = (list: HTMLElement): Floorplan => {
 				href: link?.href ?? '',
 				action: item.dataset.action ?? '',
 				lang: item.lang,
-				x: side * (SHELF_X - 0.16),
-				y: BOARDS[row] + COVER_H / 2 + 0.03,
-				z: -(bay * BAY + ((column + 0.5) * BAY) / COLUMNS),
-				rotation: -side * (Math.PI / 2 - TURN)
+				side,
+				...(side === 0 ? onIsland(row === 0 ? -1 : 1) : onWall(side, row)),
+				z: -(bay * BAY + ((column + 0.5) * BAY) / COLUMNS)
 			});
 		});
 	});
 
-	const bays = Math.max(MIN_BAYS, used.left, used.right);
-	return { volumes, signs, bays, end: -bays * BAY };
+	const period = (bays: number) => Math.max(MIN_BAYS, bays) * BAY;
+	return {
+		volumes,
+		signs,
+		periods: { [-1]: period(used[-1]), 0: period(used[0]), 1: period(used[1]) }
+	};
+};
+
+/** Repetitions of something placed at `z` that fall within reach of the visitor (none before the entrance). */
+export const lapsAround = (z: number, period: number, eyeZ: number) => {
+	const first = Math.max(0, Math.ceil((z - eyeZ - REACH) / period));
+	const last = Math.floor((z - eyeZ + REACH) / period);
+	return Array.from({ length: Math.max(0, last - first + 1) }, (_, i) => first + i);
 };
