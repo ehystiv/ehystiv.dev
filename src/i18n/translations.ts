@@ -99,7 +99,15 @@ export const translations = {
 			hint_mouse: 'Trascina per guardare. Rotella o WASD per muoverti. Clicca un volume.',
 			hint_touch: 'Scorri in verticale per camminare, in orizzontale per girarti. Tocca un volume.',
 			back: 'Torna alla libreria',
-			other_language: 'Questo articolo è disponibile solo in inglese.'
+			other_language: 'Questo articolo è disponibile solo in inglese.',
+			issues: {
+				webgl:
+					"Il browser non offre WebGL 2, che serve per la vista 3D. Attiva l'accelerazione grafica nelle impostazioni del browser, poi riavvialo.",
+				privacy:
+					'Una protezione della privacy del browser blocca la vista 3D. Disattivala per questo sito, poi ricarica la pagina.',
+				error: 'La vista 3D non è partita. Premi "Entra in 3D" per riprovare.',
+				script: 'La vista 3D richiede JavaScript.'
+			}
 		},
 		personal: {
 			pretitle: 'Fuori dal codice',
@@ -259,7 +267,15 @@ export const translations = {
 			hint_mouse: 'Drag to look around. Wheel or WASD to move. Click a volume.',
 			hint_touch: 'Swipe up or down to walk, sideways to turn. Tap a volume.',
 			back: 'Back to the library',
-			other_language: 'This article is only available in Italian.'
+			other_language: 'This article is only available in Italian.',
+			issues: {
+				webgl:
+					'The browser does not offer WebGL 2, which the 3D view needs. Turn on graphics acceleration in the browser settings, then restart it.',
+				privacy:
+					'A privacy protection of the browser blocks the 3D view. Turn it off for this site, then reload the page.',
+				error: 'The 3D view did not start. Press "Enter 3D" to try again.',
+				script: 'The 3D view needs JavaScript.'
+			}
 		},
 		personal: {
 			pretitle: 'Beyond the code',
