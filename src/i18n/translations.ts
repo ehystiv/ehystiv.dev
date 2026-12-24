@@ -17,9 +17,10 @@ export const translations = {
 			view_all: 'Vedi tutti su GitHub',
 			spotlight_label: 'Ultimo rilascio',
 			spotlight_download: 'Scarica',
-			spotlight_website: 'Sito',
+			website: 'Sito',
 			spotlight_platforms: 'Disponibile per',
-			in_development: 'In sviluppo'
+			in_development: 'In sviluppo',
+			categories: { desktop: 'App desktop', backend: 'Backend', larp: 'LARP' }
 		},
 		about: {
 			pretitle: 'Chi sono',
@@ -216,9 +217,10 @@ export const translations = {
 			view_all: 'View all on GitHub',
 			spotlight_label: 'Latest release',
 			spotlight_download: 'Download',
-			spotlight_website: 'Website',
+			website: 'Website',
 			spotlight_platforms: 'Available for',
-			in_development: 'In development'
+			in_development: 'In development',
+			categories: { desktop: 'Desktop apps', backend: 'Backend', larp: 'LARP' }
 		},
 		about: {
 			pretitle: 'Who I am',

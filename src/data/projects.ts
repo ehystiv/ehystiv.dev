@@ -1,9 +1,19 @@
+import bestCharacterAssignerLogo from '../assets/projects/best-character-assigner.svg';
+import fulcronGrvLogo from '../assets/projects/fulcrongrv.svg';
+import gitSeaLogo from '../assets/projects/git-sea.svg';
+import servRepoMakerLogo from '../assets/projects/servrepomaker.svg';
 import sidpLogo from '../assets/projects/sidp.svg';
 import talewardLogo from '../assets/projects/taleward.svg';
+
+// Groups of the projects menu, in display order (labels in translations.ts)
+export const projectCategories = ['desktop', 'backend', 'larp'] as const;
+
+export type ProjectCategory = (typeof projectCategories)[number];
 
 export interface Project {
 	name: string;
 	slug: string;
+	category: ProjectCategory;
 	description: {
 		it: string;
 		en: string;
@@ -12,19 +22,18 @@ export interface Project {
 		it: string;
 		en: string;
 	};
-	// Main languages, shown with their color dot on the card
+	// Main languages, shown with their color dot in the project panel
 	languages: string[];
 	topics: string[];
 	githubUrl: string;
 	homepage?: string;
-	// Label of the homepage button; defaults to "Live Demo"
+	// Label of the homepage button; defaults to "Sito" / "Website"
 	homepageLabel?: string;
-	featured: boolean;
-	// Project logo shown next to the name on the card
-	logo?: ImageMetadata;
-	// Not released yet: shows an "in development" tag on the card
+	// Logo, or a line icon when the project has none
+	logo: ImageMetadata;
+	// Not released yet: shows an "in development" tag
 	inDevelopment?: boolean;
-	// Rendered as the large card above the grid, with live release/stars data
+	// Live release/stars data and a download button
 	spotlight?: {
 		repo: string;
 		platforms: string[];
@@ -35,6 +44,8 @@ export const projects: Project[] = [
 	{
 		name: 'git-sea',
 		slug: 'git-sea',
+		category: 'desktop',
+		logo: gitSeaLogo,
 		description: {
 			it: 'Visualizzatore veloce e read-only della history Git',
 			en: 'Fast, read-only Git history viewer'
@@ -47,7 +58,6 @@ export const projects: Project[] = [
 		topics: ['Tauri', 'Rust', 'gitoxide', 'React', 'Desktop App'],
 		githubUrl: 'https://github.com/ehystiv/git-sea',
 		homepage: 'https://git-sea.ehystiv.dev/',
-		featured: true,
 		spotlight: {
 			repo: 'ehystiv/git-sea',
 			platforms: ['macOS', 'Linux', 'Windows']
@@ -56,6 +66,7 @@ export const projects: Project[] = [
 	{
 		name: 'Taleward',
 		slug: 'taleward',
+		category: 'desktop',
 		logo: talewardLogo,
 		description: {
 			it: 'Gestore di campagne offline per master di GdR',
@@ -69,29 +80,12 @@ export const projects: Project[] = [
 		topics: ['Tauri', 'React', 'Rust', 'SQLite', 'Desktop App'],
 		githubUrl: 'https://github.com/ehystiv/Taleward',
 		homepage: 'https://taleward.ehystiv.dev/',
-		featured: true,
 		inDevelopment: true
-	},
-	{
-		name: 'ServRepoMaker',
-		slug: 'servrepomaker',
-		description: {
-			it: 'Laravel package per generare classi Service e Repository',
-			en: 'Laravel package to generate Service and Repository classes'
-		},
-		longDescription: {
-			it: 'Un package Laravel che automatizza la creazione di classi Service e Repository, seguendo il pattern architetturale per separare la logica di business dalla persistenza dei dati. Installabile via Composer.',
-			en: 'A Laravel package that automates the creation of Service and Repository classes, following the architectural pattern to separate business logic from data persistence. Installable via Composer.'
-		},
-		languages: ['PHP'],
-		topics: ['Laravel', 'Package', 'Repository Pattern', 'Service Pattern'],
-		githubUrl: 'https://github.com/ehystiv/ServRepoMaker',
-		homepage: 'https://packagist.org/packages/ehystiv/servrepomaker',
-		featured: true
 	},
 	{
 		name: 'sIDP',
 		slug: 'sidp',
+		category: 'backend',
 		logo: sidpLogo,
 		description: {
 			it: "Identity Provider leggero e pronto all'uso",
@@ -105,12 +99,32 @@ export const projects: Project[] = [
 		topics: ['NestJS', 'PostgreSQL', 'JWT', 'Vue', 'Docker'],
 		githubUrl: 'https://github.com/ehystiv/sidp',
 		homepage: 'https://hub.docker.com/r/ehystiv/sidp',
-		homepageLabel: 'Docker Hub',
-		featured: true
+		homepageLabel: 'Docker Hub'
+	},
+	{
+		name: 'ServRepoMaker',
+		slug: 'servrepomaker',
+		category: 'backend',
+		logo: servRepoMakerLogo,
+		description: {
+			it: 'Laravel package per generare classi Service e Repository',
+			en: 'Laravel package to generate Service and Repository classes'
+		},
+		longDescription: {
+			it: 'Un package Laravel che automatizza la creazione di classi Service e Repository, seguendo il pattern architetturale per separare la logica di business dalla persistenza dei dati. Installabile via Composer.',
+			en: 'A Laravel package that automates the creation of Service and Repository classes, following the architectural pattern to separate business logic from data persistence. Installable via Composer.'
+		},
+		languages: ['PHP'],
+		topics: ['Laravel', 'Package', 'Repository Pattern', 'Service Pattern'],
+		githubUrl: 'https://github.com/ehystiv/ServRepoMaker',
+		homepage: 'https://packagist.org/packages/ehystiv/servrepomaker',
+		homepageLabel: 'Packagist'
 	},
 	{
 		name: 'BestCharacterAssigner',
 		slug: 'best-character-assigner',
+		category: 'larp',
+		logo: bestCharacterAssignerLogo,
 		description: {
 			it: 'Sistema intelligente di assegnazione personaggi',
 			en: 'Intelligent character assignment system'
@@ -121,12 +135,13 @@ export const projects: Project[] = [
 		},
 		languages: ['Python'],
 		topics: ['Algorithms', 'Optimization', 'Assignment Problem'],
-		githubUrl: 'https://github.com/ehystiv/BestCharacterAssigner',
-		featured: true
+		githubUrl: 'https://github.com/ehystiv/BestCharacterAssigner'
 	},
 	{
 		name: 'FulcronGRV',
 		slug: 'fulcrongrv',
+		category: 'larp',
+		logo: fulcronGrvLogo,
 		description: {
 			it: 'Sito web per associazione LARP',
 			en: 'Website for LARP association'
@@ -137,8 +152,7 @@ export const projects: Project[] = [
 		},
 		languages: ['Vue'],
 		topics: ['Nuxt.js', 'Vuetify', 'LARP', 'Web App'],
-		githubUrl: 'https://github.com/ehystiv/FulcronGRV-website',
-		featured: true
+		githubUrl: 'https://github.com/ehystiv/FulcronGRV-website'
 	}
 ];
 

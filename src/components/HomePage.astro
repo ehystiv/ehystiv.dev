@@ -2,12 +2,8 @@
 import profilePic from '../assets/profile_pic.png';
 import HeroCyberspace from '../components/HeroCyberspace.astro';
 import JokeMarquee from '../components/JokeMarquee.astro';
-import ProjectCard from '../components/ProjectCard.astro';
-import SpotlightProjectCard, {
-	type SpotlightStats
-} from '../components/SpotlightProjectCard.astro';
+import ProjectsMenu, { type SpotlightStats } from '../components/ProjectsMenu.astro';
 import TechStack from '../components/TechStack.astro';
-import gitSeaLogo from '../assets/projects/git-sea.svg';
 import { projects } from '../data/projects';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { translations, type Locale } from '../i18n/translations';
@@ -42,7 +38,6 @@ const jokePromise = (async (): Promise<string | null> => {
 
 // Fetch latest release and stars of the spotlight project
 const spotlightProject = projects.find((project) => project.spotlight);
-const gridProjects = projects.filter((project) => !project.spotlight);
 
 const spotlightPromise = (async (): Promise<SpotlightStats> => {
 	const stats: SpotlightStats = { version: null, releaseUrl: null, stars: null };
@@ -193,21 +188,7 @@ const [joke, spotlightStats] = await Promise.all([jokePromise, spotlightPromise]
 				<div class="neon-rule mb-3 ml-8 hidden flex-1 md:block"></div>
 			</div>
 
-			{spotlightProject && (
-				<SpotlightProjectCard
-					project={spotlightProject}
-					logo={gitSeaLogo}
-					stats={spotlightStats}
-					locale={locale}
-				/>
-			)}
-
-			<!-- Projects grid -->
-			<div class="grid gap-8 md:grid-cols-2">
-				{gridProjects.map((project) => (
-					<ProjectCard project={project} locale={locale} />
-				))}
-			</div>
+			<ProjectsMenu stats={spotlightStats} locale={locale} />
 
 			<!-- View more -->
 			<div class="mt-12 text-center">
