@@ -81,6 +81,41 @@ const hostOf = (url: string) => new URL(url).hostname.replace(/^www\./, '');
 		</div>
 	</div>
 
+	<!-- Filters the list, or finds volumes in the 3D view (src/scripts/library/search.ts) -->
+	<form id="library-search" class="library-search" role="search">
+		<label for="library-query" class="sr-only">
+			{l.search.label}
+		</label>
+		<input
+			id="library-query"
+			type="search"
+			placeholder={l.search.placeholder}
+			autocomplete="off"
+			autocapitalize="none"
+			spellcheck="false"
+			enterkeyhint="search"
+		/>
+		<div class="search-panel">
+			<p
+				role="status"
+				class="font-mono text-xs"
+				data-none={l.search.none}
+				data-one={l.search.one}
+				data-many={l.search.many}
+			></p>
+			<ul hidden></ul>
+		</div>
+		<template>
+			<li>
+				<button type="button" class="search-hit">
+					<span class="search-hit-kind font-mono text-xs uppercase" data-hit="kind"></span>
+					<span class="font-bold" data-hit="title"></span>
+					<span class="font-mono text-xs text-[var(--color-muted)]" data-hit="meta"></span>
+				</button>
+			</li>
+		</template>
+	</form>
+
 	<!-- 3D view -->
 	<div id="library-stage" class="library-stage">
 		<canvas id="library-canvas" class="h-full w-full" aria-hidden="true"></canvas>
@@ -290,7 +325,99 @@ const hostOf = (url: string) => new URL(url).hostname.replace(/^www\./, '');
 		border-bottom: 1px solid var(--color-border);
 	}
 
+	.library-search {
+		position: relative;
+		z-index: 10;
+		max-width: 56rem;
+		margin: 2rem auto 0;
+		padding: 0 1.5rem;
+	}
+
+	.library-search input {
+		display: block;
+		width: 100%;
+		padding: 0.6rem 0.9rem;
+		border: 1px solid var(--color-border);
+		background-color: rgb(13 11 26 / 0.92);
+		color: var(--color-fg);
+		color-scheme: dark;
+		font-family: var(--font-mono);
+		/* Below 16px iOS zooms the page when the field gets the focus */
+		font-size: 1rem;
+	}
+
+	.library-search input::placeholder {
+		color: var(--color-muted);
+		opacity: 1;
+	}
+
+	.search-panel p:not(:empty) {
+		padding-top: 0.75rem;
+	}
+
+	:global(html[data-library='3d']) .library-search {
+		width: min(25rem, 100%);
+		margin: 0;
+		padding: 0 1rem;
+	}
+
+	:global(html[data-library='3d']) .search-panel {
+		position: absolute;
+		inset: 100% 1rem auto;
+		background-color: rgb(13 11 26 / 0.96);
+	}
+
+	:global(html[data-library='3d']) .search-panel:has(p:not(:empty)) {
+		border: 1px solid var(--color-border);
+		border-top: 0;
+	}
+
+	:global(html[data-library='3d']) .search-panel p:not(:empty) {
+		padding: 0.6rem 0.9rem;
+	}
+
+	/* Short enough to stay above the on-screen keyboard */
+	.search-panel ul {
+		max-height: 40dvh;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+	}
+
+	.search-hit {
+		display: flex;
+		flex-direction: column;
+		width: 100%;
+		padding: 0.6rem 0.9rem;
+		border-left: 2px solid var(--hit-color);
+		text-align: left;
+		overflow-wrap: anywhere;
+		cursor: pointer;
+		--hit-color: var(--color-accent-alt);
+	}
+
+	.search-hit[data-type='article'] {
+		--hit-color: var(--color-accent);
+	}
+
+	.search-hit[data-type='inspiration'] {
+		--hit-color: var(--color-accent-hot);
+	}
+
+	.search-hit:hover,
+	.search-hit:focus-visible {
+		background-color: rgb(0 240 255 / 0.12);
+	}
+
+	.search-hit:focus-visible {
+		outline-offset: -2px;
+	}
+
+	.search-hit-kind {
+		color: var(--hit-color);
+	}
+
 	.library-stage,
+	:global(html:not([data-library])) .library-search,
 	:global(html:not([data-library])) #library-view,
 	:global(html[data-library-issue='webgl']) #library-view,
 	:global(html[data-library-issue='privacy']) #library-view,

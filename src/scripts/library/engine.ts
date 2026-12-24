@@ -45,10 +45,17 @@ export interface EngineOptions {
 	onLost: () => void;
 }
 
+/** Width of the strips of the canvas (px) covered by the interface. */
+export interface Covered {
+	top: number;
+	right: number;
+	bottom: number;
+}
+
 export interface Engine {
 	setActive: (active: boolean) => void;
-	/** Fly to a target, or back to the aisle. `card` is the part of the canvas hidden by the card. */
-	focus: (target: Target | null, card?: { right: number; bottom: number }) => void;
+	/** Fly to a target, or back to the aisle. `covered` is what the card and the search field hide. */
+	focus: (target: Target | null, covered?: Covered) => void;
 	/** Index of the volume closest to the visitor. */
 	closest: () => number;
 	/** Current hiding place of the cat (0 to 3). */
@@ -247,7 +254,7 @@ export const createEngine = async (options: EngineOptions): Promise<Engine> => {
 		clampGoal();
 	};
 
-	const focus: Engine['focus'] = (target, card = { right: 0, bottom: 0 }) => {
+	const focus: Engine['focus'] = (target, covered = { top: 0, right: 0, bottom: 0 }) => {
 		if (target === null) {
 			if (selected !== null) {
 				release();
@@ -264,8 +271,8 @@ export const createEngine = async (options: EngineOptions): Promise<Engine> => {
 			const [fitWidth, fitHeight, near, far] =
 				target === 'cat' ? [0.95, 0.93, 0.84, 1.6] : [1.05, 1.5, 1.35, 2.3];
 			const { x, y, z, rotation, tilt } = place;
-			const freeWidth = width - card.right;
-			const freeHeight = height - card.bottom;
+			const freeWidth = width - covered.right;
+			const freeHeight = height - covered.top - covered.bottom;
 			// Far enough to fit the target in the free area, near enough to read it
 			const fov = Math.tan(MathUtils.degToRad(camera.fov) / 2) * 2;
 			const distance = MathUtils.clamp(
@@ -283,8 +290,8 @@ export const createEngine = async (options: EngineOptions): Promise<Engine> => {
 			goal.z = z + Math.cos(rotation) * reach;
 			goal.pitch = -tilt;
 			goal.yaw = goal.yaw + shortestTurn(goal.yaw, rotation);
-			goal.shiftX = card.right / 2;
-			goal.shiftY = card.bottom / 2;
+			goal.shiftX = covered.right / 2;
+			goal.shiftY = (covered.bottom - covered.top) / 2;
 		}
 		requestFrame();
 	};

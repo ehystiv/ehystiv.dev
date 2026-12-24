@@ -1,6 +1,7 @@
 // Library page: switches between list and 3D, and drives the card of the selected volume.
 // three.js is downloaded only when the 3D view is actually shown.
 import type { Engine, Target } from './engine';
+import { setupSearch } from './search';
 import { readFloorplan, type VolumeType } from './volumes';
 
 type View = '3d' | 'list' | 'unsupported';
@@ -84,10 +85,11 @@ export const setupLibrary = () => {
 			setHash(volumes[target].id);
 		}
 		hint.dataset.done = '';
-		// Tell the camera which part of the screen is covered by the card
+		// Tell the camera which part of the screen is covered by the card and, on phones, by the search
 		const sheet = window.matchMedia('(max-width: 767px)').matches;
 		const box = card.getBoundingClientRect();
 		engine?.focus(target, {
+			top: sheet ? byId('library-query').getBoundingClientRect().bottom : 0,
 			right: sheet ? 0 : window.innerWidth - box.left,
 			bottom: sheet ? window.innerHeight - box.top : 0
 		});
@@ -105,12 +107,24 @@ export const setupLibrary = () => {
 		if (index !== -1 && index !== selected) select(index);
 	};
 
+	const search = setupSearch({
+		list,
+		volumes,
+		is3d: () => currentView() === '3d',
+		onPick: (index) => {
+			select(index);
+			// The picked result is gone with its panel: go on from the card
+			cardPart('action').focus({ preventScroll: true });
+		}
+	});
+
 	/* ---------- View ---------- */
 	const setView = (view: View) => {
 		root.dataset.library = view;
 		viewButton.textContent =
 			(view === '3d' ? viewButton.dataset.labelList : viewButton.dataset.labelEnter) ?? '';
 		engine?.setActive(view === '3d');
+		search.refresh();
 		if (view === '3d') void start();
 	};
 
@@ -147,7 +161,9 @@ export const setupLibrary = () => {
 				onLost: () => showIssue('error', 'WebGL context lost')
 			});
 			engine.setActive(currentView() === '3d');
-			selectFromHash();
+			// A volume may have been picked while the 3D view was loading
+			if (selected !== null) select(selected);
+			else selectFromHash();
 		} catch (error) {
 			console.error('[library] 3D view unavailable, showing the list', error);
 			showIssue('error', error instanceof Error ? error.message : String(error));

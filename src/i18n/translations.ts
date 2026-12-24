@@ -92,6 +92,13 @@ export const translations = {
 			empty_inspirations: 'Nessun progetto, per ora.',
 			inspirations_error:
 				'I progetti su GitHub non sono raggiungibili. Riprova tra qualche minuto.',
+			search: {
+				label: 'Cerca nella libreria',
+				placeholder: 'Cerca titolo, tema, autore',
+				none: 'Nessun risultato',
+				one: '1 risultato',
+				many: '{n} risultati'
+			},
 			view_list: 'Elenco',
 			view_3d: 'Entra in 3D',
 			previous: 'Volume precedente',
@@ -283,6 +290,13 @@ export const translations = {
 			links_error: 'The saved links cannot be reached. Try again in a few minutes.',
 			empty_inspirations: 'No projects yet.',
 			inspirations_error: 'The projects on GitHub cannot be reached. Try again in a few minutes.',
+			search: {
+				label: 'Search the library',
+				placeholder: 'Search title, topic, author',
+				none: 'No results',
+				one: '1 result',
+				many: '{n} results'
+			},
 			view_list: 'List',
 			view_3d: 'Enter 3D',
 			previous: 'Previous volume',
