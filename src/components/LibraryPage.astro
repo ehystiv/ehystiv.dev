@@ -39,9 +39,12 @@ const hostOf = (url: string) => new URL(url).hostname.replace(/^www\./, '');
 			}
 			const canvas = document.createElement('canvas');
 			const gl = window.WebGL2RenderingContext && canvas.getContext('webgl2');
-			if (gl) gl.getExtension('WEBGL_lose_context')?.loseContext();
+			// Strict anti-fingerprinting modes return a context but hide what is needed to draw with it
+			const issue = !gl ? 'webgl' : gl.getParameter(gl.VERSION) === null ? 'privacy' : '';
+			gl?.getExtension('WEBGL_lose_context')?.loseContext();
+			if (issue) root.dataset.libraryIssue = issue;
 			const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-			root.dataset.library = !gl ? 'unsupported' : (view ?? (reduced ? 'list' : '3d'));
+			root.dataset.library = issue ? 'unsupported' : (view ?? (reduced ? 'list' : '3d'));
 		})();
 	</script>
 	<div class="library-bar flex items-center justify-between gap-3 px-4 py-3 md:px-6">
@@ -122,6 +125,23 @@ const hostOf = (url: string) => new URL(url).hostname.replace(/^www\./, '');
 
 	<!-- List view, and data source of the 3D view -->
 	<div id="library-list" class="library-list mx-auto max-w-4xl px-6 py-12">
+		<!-- Why the 3D view is missing, when it is not the visitor's choice -->
+		<noscript>
+			<p class="library-issue">{l.issues.script}</p>
+		</noscript>
+		<div id="library-issue" class="library-issue" role="status" hidden>
+			<p data-issue="webgl" hidden>
+				{l.issues.webgl}
+			</p>
+			<p data-issue="privacy" hidden>
+				{l.issues.privacy}
+			</p>
+			<p data-issue="error" hidden>
+				{l.issues.error}
+			</p>
+			<p id="library-issue-detail" class="font-mono text-xs text-[var(--color-muted)]"></p>
+		</div>
+
 		<section aria-labelledby="library-articles" data-shelf={l.articles} data-side="left">
 			<h2 id="library-articles" class="mb-6 text-2xl md:text-3xl">
 				{l.articles}
@@ -189,6 +209,13 @@ const hostOf = (url: string) => new URL(url).hostname.replace(/^www\./, '');
 </BaseLayout>
 
 <style>
+	.library-issue {
+		margin-bottom: 2.5rem;
+		padding: 0.75rem 1rem;
+		border-left: 2px solid var(--color-accent-hot);
+		background-color: var(--color-surface);
+	}
+
 	.library-bar {
 		position: relative;
 		z-index: 10;
@@ -197,7 +224,8 @@ const hostOf = (url: string) => new URL(url).hostname.replace(/^www\./, '');
 
 	.library-stage,
 	:global(html:not([data-library])) #library-view,
-	:global(html[data-library='unsupported']) #library-view,
+	:global(html[data-library-issue='webgl']) #library-view,
+	:global(html[data-library-issue='privacy']) #library-view,
 	:global(html[data-library='3d']) .library-list {
 		display: none;
 	}

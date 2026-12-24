@@ -381,9 +381,17 @@ export const createEngine = async (options: EngineOptions): Promise<Engine> => {
 		attributes: true,
 		attributeFilter: ['data-motion']
 	});
+	// The GPU can drop the context (graphics card switch, sleep) and give it back shortly after:
+	// three.js restores its own resources, so give up only if nothing comes back
+	let lostTimer: number | undefined;
 	canvas.addEventListener('webglcontextlost', () => {
-		active = false;
-		onLost();
+		window.clearTimeout(lostTimer);
+		lostTimer = window.setTimeout(onLost, 4000);
+	});
+	canvas.addEventListener('webglcontextrestored', () => {
+		window.clearTimeout(lostTimer);
+		last = 0;
+		requestFrame();
 	});
 
 	return {
