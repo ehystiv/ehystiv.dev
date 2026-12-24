@@ -1,10 +1,19 @@
 // Camera, input and render loop of the 3D library. Loaded on demand by view.ts.
-import { MathUtils, PerspectiveCamera, Raycaster, Vector2, Vector3, WebGLRenderer } from 'three';
+import {
+	MathUtils,
+	PerspectiveCamera,
+	Raycaster,
+	Vector2,
+	Vector3,
+	WebGLRenderer,
+	type Object3D
+} from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { motionDisabled } from '../glitch-text';
+import { createCat } from './cat';
 import { loadFonts } from './textures';
 import type { Floorplan } from './volumes';
 import { createWorld, type Cover, type Palette } from './world';
@@ -16,21 +25,28 @@ const TURN_SPEED = 1.7;
 /** Pointer travel (px) below which a press counts as a click. */
 const CLICK_SLOP = 8;
 const REVEAL_SECONDS = 2.2;
+/** How close the visitor has to be to wake the cat with the Enter key. */
+const CAT_REACH = 3.5;
+
+/** Something that can be selected: a volume (index) or the hidden cat. */
+export type Target = number | 'cat';
 
 export interface EngineOptions {
 	canvas: HTMLCanvasElement;
 	plan: Floorplan;
 	palette: Palette;
-	/** A volume was clicked (index), or the visitor walked away from the selected one (null). */
-	onSelect: (index: number | null) => void;
+	/** Something was clicked, or the visitor walked away from what was selected (null). */
+	onSelect: (target: Target | null) => void;
 	onMove: () => void;
 	onLost: () => void;
 }
 
 export interface Engine {
 	setActive: (active: boolean) => void;
-	/** Fly to a volume, or back to the aisle. `cover` is the part of the canvas hidden by the card. */
-	focus: (index: number | null, cover?: { right: number; bottom: number }) => void;
+	/** Fly to a target, or back to the aisle. `card` is the part of the canvas hidden by the card. */
+	focus: (target: Target | null, card?: { right: number; bottom: number }) => void;
+	/** Current hiding place of the cat (0 to 3). */
+	catSpot: () => number;
 }
 
 export const createEngine = async (options: EngineOptions): Promise<Engine> => {
@@ -44,6 +60,8 @@ export const createEngine = async (options: EngineOptions): Promise<Engine> => {
 		powerPreference: 'high-performance'
 	});
 	const { scene, covers, uniforms } = createWorld(plan, palette, small);
+	const cat = createCat(plan, palette);
+	scene.add(cat.group);
 	const camera = new PerspectiveCamera(62, 1, 0.05, 90);
 	camera.rotation.order = 'YXZ';
 
@@ -58,8 +76,8 @@ export const createEngine = async (options: EngineOptions): Promise<Engine> => {
 	const eye = { x: 0, y: EYE, z: START_Z + 4, yaw: 0, pitch: 0, shiftX: 0, shiftY: 0 };
 	const goal = { ...eye, z: START_Z };
 	const keys = new Set<string>();
-	let selected: number | null = null;
-	let hovered: number | null = null;
+	let selected: Target | null = null;
+	let hovered: Target | null = null;
 	let active = false;
 	let raf = 0;
 	let last = 0;
@@ -130,6 +148,14 @@ export const createEngine = async (options: EngineOptions): Promise<Engine> => {
 			cover.glow += (target - cover.glow) * (instant ? 1 : 1 - Math.exp(-dt * 10));
 			paintCover(cover, i);
 		});
+		cat.update({
+			dt,
+			instant,
+			time: uniforms.time.value,
+			reveal: uniforms.reveal.value,
+			awake: selected === 'cat' || hovered === 'cat',
+			eye
+		});
 	};
 
 	const paintCover = ({ mesh, volume, glow }: Cover, index: number) => {
@@ -196,15 +222,21 @@ export const createEngine = async (options: EngineOptions): Promise<Engine> => {
 		onSelect(null);
 	};
 
+	const setSelected = (target: Target | null) => {
+		// Once found, the cat looks for another place as soon as nobody is watching it
+		if (selected === 'cat' && target !== 'cat') cat.moveOn();
+		selected = target;
+	};
+
 	const release = () => {
-		selected = null;
+		setSelected(null);
 		goal.y = EYE;
 		goal.shiftX = goal.shiftY = 0;
 		clampGoal();
 	};
 
-	const focus: Engine['focus'] = (index, card = { right: 0, bottom: 0 }) => {
-		if (index === null) {
+	const focus: Engine['focus'] = (target, card = { right: 0, bottom: 0 }) => {
+		if (target === null) {
 			if (selected !== null) {
 				release();
 				goal.x = 0;
@@ -213,26 +245,37 @@ export const createEngine = async (options: EngineOptions): Promise<Engine> => {
 				goal.yaw = Math.round(goal.yaw / (Math.PI * 2)) * Math.PI * 2;
 			}
 		} else {
-			const { volume } = covers[index];
-			selected = index;
+			setSelected(target);
+			// Size to fit in the free area, and how near and far the camera may stop
+			const [fitWidth, fitHeight, near, far] =
+				target === 'cat' ? [0.95, 0.93, 0.84, 1.6] : [1.05, 1.5, 1.35, 2.3];
+			const { x, y, z, rotation } = target === 'cat' ? catView() : covers[target].volume;
 			const freeWidth = width - card.right;
 			const freeHeight = height - card.bottom;
-			// Far enough to fit the cover in the free area, near enough to read it
+			// Far enough to fit the target in the free area, near enough to read it
 			const fov = Math.tan(MathUtils.degToRad(camera.fov) / 2) * 2;
 			const distance = MathUtils.clamp(
-				Math.max((1.5 * height) / (freeHeight * fov), (1.05 * height) / (freeWidth * fov)),
-				1.35,
-				2.3
+				Math.max(
+					(fitHeight * height) / (freeHeight * fov),
+					(fitWidth * height) / (freeWidth * fov)
+				),
+				near,
+				far
 			);
-			goal.x = volume.x + Math.sin(volume.rotation) * distance;
-			goal.y = volume.y;
-			goal.z = volume.z + Math.cos(volume.rotation) * distance;
+			goal.x = x + Math.sin(rotation) * distance;
+			goal.y = y;
+			goal.z = z + Math.cos(rotation) * distance;
 			goal.pitch = 0;
-			goal.yaw = goal.yaw + shortestTurn(goal.yaw, volume.rotation);
+			goal.yaw = goal.yaw + shortestTurn(goal.yaw, rotation);
 			goal.shiftX = card.right / 2;
 			goal.shiftY = card.bottom / 2;
 		}
 		requestFrame();
+	};
+
+	const catView = () => {
+		const { position, rotation } = cat.group;
+		return { x: position.x, y: position.y + 0.12, z: position.z, rotation: rotation.y };
 	};
 
 	const shortestTurn = (from: number, to: number) =>
@@ -243,20 +286,28 @@ export const createEngine = async (options: EngineOptions): Promise<Engine> => {
 	const pointer = new Vector2();
 	const worldPosition = new Vector3();
 
-	const pick = (event: PointerEvent) => {
+	const pick = (event: PointerEvent): Target | null => {
 		const box = canvas.getBoundingClientRect();
 		pointer.set(
 			((event.clientX - box.left) / box.width) * 2 - 1,
 			1 - ((event.clientY - box.top) / box.height) * 2
 		);
 		raycaster.setFromCamera(pointer, camera);
-		const [hit] = raycaster.intersectObjects(covers.map(({ mesh }) => mesh));
-		// On touch screens allow a near miss: distant covers are smaller than a fingertip
-		if (hit) return covers.findIndex(({ mesh }) => mesh === hit.object);
+		const targets: { mesh: Object3D; target: Target }[] = covers.map(({ mesh }, target) => ({
+			mesh,
+			target
+		}));
+		if (cat.settled) targets.push({ mesh: cat.hitbox, target: 'cat' });
+		const [hit] = raycaster.intersectObjects(
+			targets.map(({ mesh }) => mesh),
+			false
+		);
+		// On touch screens allow a near miss: distant targets are smaller than a fingertip
+		if (hit) return targets.find(({ mesh }) => mesh === hit.object)!.target;
 		if (event.pointerType !== 'touch') return null;
-		let best: number | null = null;
+		let best: Target | null = null;
 		let bestDistance = 28;
-		covers.forEach(({ mesh }, i) => {
+		targets.forEach(({ mesh, target }) => {
 			mesh.getWorldPosition(worldPosition).project(camera);
 			if (worldPosition.z > 1) return;
 			const distance = Math.hypot(
@@ -265,16 +316,16 @@ export const createEngine = async (options: EngineOptions): Promise<Engine> => {
 			);
 			if (distance < bestDistance) {
 				bestDistance = distance;
-				best = i;
+				best = target;
 			}
 		});
 		return best;
 	};
 
-	const setHover = (index: number | null) => {
-		if (hovered === index) return;
-		hovered = index;
-		canvas.toggleAttribute('data-hover', index !== null);
+	const setHover = (target: Target | null) => {
+		if (hovered === target) return;
+		hovered = target;
+		canvas.toggleAttribute('data-hover', target !== null);
 		requestFrame();
 	};
 
@@ -321,8 +372,8 @@ export const createEngine = async (options: EngineOptions): Promise<Engine> => {
 		const clicked = press.travel < CLICK_SLOP;
 		endPress();
 		if (!clicked) return;
-		const index = pick(event);
-		if (index !== selected) onSelect(index);
+		const target = pick(event);
+		if (target !== selected) onSelect(target);
 	});
 	canvas.addEventListener('pointercancel', endPress);
 	canvas.addEventListener('pointerleave', () => setHover(null));
@@ -366,6 +417,14 @@ export const createEngine = async (options: EngineOptions): Promise<Engine> => {
 		keys.add(key);
 		requestFrame();
 	});
+	// The cat is not listed anywhere: from the keyboard, walk up to it and press Enter
+	window.addEventListener('keydown', (event) => {
+		if (!active || event.code !== 'Enter' || document.activeElement?.closest('a, button')) return;
+		const { x, z } = cat.group.position;
+		if (selected !== null || !cat.settled || Math.hypot(eye.x - x, eye.z - z) > CAT_REACH) return;
+		event.preventDefault();
+		onSelect('cat');
+	});
 	window.addEventListener('keyup', (event) => keys.delete(KEYS[event.code]));
 	window.addEventListener('blur', () => keys.clear());
 
@@ -401,6 +460,7 @@ export const createEngine = async (options: EngineOptions): Promise<Engine> => {
 			keys.clear();
 			if (active) resize();
 		},
-		focus
+		focus,
+		catSpot: () => cat.spot
 	};
 };

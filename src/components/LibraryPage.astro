@@ -100,6 +100,15 @@ const hostOf = (url: string) => new URL(url).hostname.replace(/^www\./, '');
 			</button>
 		</div>
 
+		<!-- Easter egg: card of the cat hiding in the 3D view, one note per place -->
+		<div
+			id="library-cat"
+			hidden
+			data-kind={l.cat.kind}
+			data-title={l.cat.title}
+			data-notes={JSON.stringify(l.cat.notes)}
+		></div>
+
 		<div aria-live="polite">
 			<section id="library-card" class="library-card cyber-panel" aria-label={l.selected} hidden>
 				<div class="library-card-bar flex items-center justify-between gap-3 px-4 py-1">

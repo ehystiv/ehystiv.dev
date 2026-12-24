@@ -1,6 +1,6 @@
 // Library page: switches between list and 3D, and drives the card of the selected volume.
 // three.js is downloaded only when the 3D view is actually shown.
-import type { Engine } from './engine';
+import type { Engine, Target } from './engine';
 import { readFloorplan } from './volumes';
 
 type View = '3d' | 'list' | 'unsupported';
@@ -22,7 +22,7 @@ export const setupLibrary = () => {
 	const { volumes } = plan;
 	let engine: Engine | null = null;
 	let loading = false;
-	let selected: number | null = null;
+	let selected: Target | null = null;
 
 	const currentView = () => root.dataset.library as View;
 
@@ -31,6 +31,7 @@ export const setupLibrary = () => {
 		history.replaceState(history.state, '', id ? `#${id}` : location.pathname + location.search);
 
 	const fillCard = (index: number) => {
+		cardPart('action').hidden = false;
 		const volume = volumes[index];
 		const isLink = volume.type === 'link';
 		card.style.setProperty(
@@ -51,21 +52,39 @@ export const setupLibrary = () => {
 		action.rel = isLink ? 'noopener noreferrer' : '';
 	};
 
-	const select = (index: number | null) => {
-		selected = index;
-		card.hidden = index === null;
-		if (index === null) {
+	// Easter egg: the cat hiding in the 3D view (cat.ts)
+	const fillCatCard = (spot: number) => {
+		const { kind, title, notes } = byId('library-cat').dataset;
+		const note = JSON.parse(notes!)[spot] as { meta: string; text: string };
+		card.style.setProperty('--card-color', 'var(--color-accent-alt)');
+		card.lang = root.lang;
+		cardPart('kind').textContent = kind!;
+		cardPart('title').textContent = title!;
+		cardPart('meta').textContent = note.meta;
+		cardPart('text').textContent = note.text;
+		cardPart('action').hidden = true;
+	};
+
+	const select = (target: Target | null) => {
+		selected = target;
+		card.hidden = target === null;
+		if (target === null) {
 			setHash('');
 			engine?.focus(null);
 			return;
 		}
-		fillCard(index);
-		setHash(volumes[index].id);
+		if (target === 'cat') {
+			fillCatCard(engine!.catSpot());
+			setHash('');
+		} else {
+			fillCard(target);
+			setHash(volumes[target].id);
+		}
 		hint.dataset.done = '';
 		// Tell the camera which part of the screen is covered by the card
 		const sheet = window.matchMedia('(max-width: 767px)').matches;
 		const box = card.getBoundingClientRect();
-		engine?.focus(index, {
+		engine?.focus(target, {
 			right: sheet ? 0 : window.innerWidth - box.left,
 			bottom: sheet ? window.innerHeight - box.top : 0
 		});
@@ -73,7 +92,7 @@ export const setupLibrary = () => {
 
 	const stepBy = (delta: number) => {
 		if (volumes.length === 0) return;
-		const from = selected ?? (delta > 0 ? -1 : 0);
+		const from = typeof selected === 'number' ? selected : delta > 0 ? -1 : 0;
 		select((from + delta + volumes.length) % volumes.length);
 	};
 
@@ -119,7 +138,7 @@ export const setupLibrary = () => {
 					hot: color('--color-accent-hot'),
 					bg: color('--color-bg')
 				},
-				onSelect: (index) => select(index),
+				onSelect: select,
 				onMove: () => (hint.dataset.done = ''),
 				onLost: () => showIssue('error', 'WebGL context lost')
 			});
@@ -152,7 +171,9 @@ export const setupLibrary = () => {
 
 	const close = () => {
 		// The focused element is about to disappear with the card
-		if (card.contains(document.activeElement)) nextButton.focus({ preventScroll: true });
+		if (card.contains(document.activeElement)) {
+			(nextButton.hidden ? viewButton : nextButton).focus({ preventScroll: true });
+		}
 		select(null);
 	};
 	byId('library-close').addEventListener('click', close);
