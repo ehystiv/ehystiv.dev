@@ -246,15 +246,21 @@ export const createEngine = async (options: EngineOptions): Promise<Engine> => {
 			}
 		} else {
 			setSelected(target);
+			// Size to fit in the free area, and how near and far the camera may stop
+			const [fitWidth, fitHeight, near, far] =
+				target === 'cat' ? [0.95, 0.93, 0.84, 1.6] : [1.05, 1.5, 1.35, 2.3];
 			const { x, y, z, rotation } = target === 'cat' ? catView() : covers[target].volume;
 			const freeWidth = width - card.right;
 			const freeHeight = height - card.bottom;
-			// Far enough to fit the cover in the free area, near enough to read it
+			// Far enough to fit the target in the free area, near enough to read it
 			const fov = Math.tan(MathUtils.degToRad(camera.fov) / 2) * 2;
 			const distance = MathUtils.clamp(
-				Math.max((1.5 * height) / (freeHeight * fov), (1.05 * height) / (freeWidth * fov)),
-				1.35,
-				2.3
+				Math.max(
+					(fitHeight * height) / (freeHeight * fov),
+					(fitWidth * height) / (freeWidth * fov)
+				),
+				near,
+				far
 			);
 			goal.x = x + Math.sin(rotation) * distance;
 			goal.y = y;
