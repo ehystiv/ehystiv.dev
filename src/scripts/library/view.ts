@@ -4,6 +4,7 @@ import type { Engine } from './engine';
 import { readFloorplan } from './volumes';
 
 type View = '3d' | 'list' | 'unsupported';
+type Issue = 'webgl' | 'privacy' | 'error';
 
 const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -90,6 +91,18 @@ export const setupLibrary = () => {
 		if (view === '3d') void start();
 	};
 
+	// Say why the list is showing instead of the 3D view
+	const showIssue = (issue: Issue, detail = '') => {
+		root.dataset.libraryIssue = issue;
+		const box = byId('library-issue');
+		box.hidden = false;
+		box.querySelectorAll<HTMLElement>('[data-issue]').forEach((message) => {
+			message.hidden = message.dataset.issue !== issue;
+		});
+		byId('library-issue-detail').textContent = detail;
+		if (currentView() !== 'unsupported') setView('unsupported');
+	};
+
 	const start = async () => {
 		if (engine || loading) return;
 		loading = true;
@@ -108,13 +121,13 @@ export const setupLibrary = () => {
 				},
 				onSelect: (index) => select(index),
 				onMove: () => (hint.dataset.done = ''),
-				onLost: () => setView('unsupported')
+				onLost: () => showIssue('error', 'WebGL context lost')
 			});
 			engine.setActive(currentView() === '3d');
 			selectFromHash();
 		} catch (error) {
 			console.error('[library] 3D view unavailable, showing the list', error);
-			setView('unsupported');
+			showIssue('error', error instanceof Error ? error.message : String(error));
 		} finally {
 			loading = false;
 		}
@@ -127,7 +140,9 @@ export const setupLibrary = () => {
 		} catch {
 			// storage unavailable: the choice lasts for this page only
 		}
-		setView(view);
+		// After a failure start over with a clean canvas
+		if (currentView() === 'unsupported') location.reload();
+		else setView(view);
 	});
 
 	const [previousButton, nextButton] = [byId('library-prev'), byId('library-next')];
@@ -147,4 +162,5 @@ export const setupLibrary = () => {
 	window.addEventListener('hashchange', selectFromHash);
 
 	setView(currentView());
+	if (currentView() === 'unsupported') showIssue(root.dataset.libraryIssue as Issue);
 };
