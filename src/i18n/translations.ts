@@ -54,7 +54,6 @@ export const translations = {
 			animations_label: 'Animazioni',
 			joke_of_the_day: 'Battuta del giorno',
 			github_stars: 'stelle su GitHub',
-			skill_level: 'livello {level} su 100',
 			language: 'Lingua',
 			switch_language: 'English'
 		},
@@ -254,7 +253,6 @@ export const translations = {
 			animations_label: 'Animations',
 			joke_of_the_day: 'Joke of the day',
 			github_stars: 'GitHub stars',
-			skill_level: 'level {level} out of 100',
 			language: 'Language',
 			switch_language: 'Italiano'
 		},

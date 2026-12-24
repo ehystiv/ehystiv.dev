@@ -52,7 +52,7 @@ Env vars are read with `import.meta.env.*` (no `PUBLIC_` prefix = server-only).
 
 Project entries are hardcoded in `src/data/projects.ts` as a typed `Project[]` array with bilingual `description` and `longDescription` fields.
 
-The tech stack of the About section lives in `src/data/skills.ts` (`SkillGroup[]`, each skill with a `level` from 0 to 100) and is rendered by `src/components/TechStack.astro`: level, progress bar and 10 boxes, one lit every 10 levels. Bar and boxes are `aria-hidden`; screen readers get `a11y.skill_level`. On phones the boxes show only the icon.
+The tech stack of the About section lives in `src/data/skills.ts` (`SkillGroup[]`) and is rendered by `src/components/TechStack.astro`: one row per category, one cut-corner box per technology. No skill levels or progress values, on purpose.
 
 ### Personal page
 
