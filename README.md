@@ -26,8 +26,8 @@ The build output is generated for Vercel (`.vercel/output/`) via `@astrojs/verce
 ## Articles and saved links
 
 - Article: add `src/content/blog/it/{slug}.md` (and `src/content/blog/en/{slug}.md` for the translation).
-- Saved link: add an entry to `src/content/links/links.yaml`.
-- `draft: true` keeps an entry off the public site; it still shows locally and on Vercel previews.
+- Saved link: add it to the "Interesting" collection on [Raindrop.io](https://raindrop.io). It shows up within about 6 hours, without a deploy. The page shows the 48 newest links; subcollections and private notes are left out.
+- `draft: true` keeps an article off the public site; it still shows locally and on Vercel previews.
 
 They appear in the 3D library at `/library`, which is not linked from the rest of the site.
 
@@ -35,7 +35,8 @@ They appear in the 3D library at `/library`, which is not linked from the rest o
 
 Copy `.env.example` (or create `.env`) with:
 
-| Variable       | Required | Purpose                                    |
-| -------------- | -------- | ------------------------------------------ |
-| `API_TOKEN`    | Yes      | api-ninjas.com key for the joke of the day |
-| `GITHUB_TOKEN` | No       | raises GitHub API rate limit for stars     |
+| Variable         | Required | Purpose                                    |
+| ---------------- | -------- | ------------------------------------------ |
+| `API_TOKEN`      | Yes      | api-ninjas.com key for the joke of the day |
+| `GITHUB_TOKEN`   | No       | raises GitHub API rate limit for stars     |
+| `RAINDROP_TOKEN` | No       | Raindrop.io test token for the saved links |

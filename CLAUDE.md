@@ -68,7 +68,8 @@ Project entries are hardcoded in `src/data/projects.ts` as a typed `Project[]` a
 
 `/library` is a virtual library in a 3D cyberspace: articles on the left shelves, saved links on the right ones. It is **unlisted on purpose**: nothing in the site links to it and both the page and the articles are `noindex` (`noindex` prop of `BaseLayout`). Don't add links to it, and don't list it in `robots.txt`, which would reveal the address.
 
-- **Content** — Astro content collections (`src/content.config.ts`). Articles: `src/content/blog/{it,en}/{slug}.md`, same slug for the two translations; a missing translation falls back to the other language with a notice. Links: `src/content/links/links.yaml`; categories (= groups of shelves) in `src/data/library.ts`. Queries go through `src/lib/library.ts`: entries with `draft: true` show in dev and on Vercel previews (`VERCEL_ENV=preview`), never in production.
+- **Content** — Astro content collections (`src/content.config.ts`). Articles: `src/content/blog/{it,en}/{slug}.md`, same slug for the two translations; a missing translation falls back to the other language with a notice. Queries go through `src/lib/library.ts`: articles with `draft: true` show in dev and on Vercel previews (`VERCEL_ENV=preview`), never in production.
+- **Saved links** — `src/lib/raindrop.ts` reads the 48 newest links of the Raindrop.io collection "Interesting" (`RAINDROP_TOKEN`); subcollections and the private `note` field are never published. The two `library/index.astro` pages are not prerendered, so ISR refreshes the links every 6 hours. If Raindrop.io fails they answer 503 on purpose: Vercel then keeps the previous copy and retries.
 - **List first** — `LibraryPage.astro` renders a semantic list; `src/scripts/library/volumes.ts` reads the 3D volumes from that same DOM (`data-shelf`, `data-volume`, `data-meta`, `data-text`). An inline script sets `html[data-library]` (`3d` / `list` / `unsupported`) before paint: the list is shown without JS or WebGL 2, and by default under `prefers-reduced-motion`. The choice is stored in `localStorage['library-view']`.
 - **3D** — `view.ts` (view switch, card, URL hash) imports `engine.ts` (three.js: camera, input, bloom) on demand, so no other page downloads it. `world.ts` builds the scene, all procedural; `textures.ts` draws covers and signs on canvas. With motion off the scene is still and the camera jumps, rendering only when something changes. On slow devices the engine lowers the resolution, then turns the bloom off.
 - **Deep links** — `/library#blog-{slug}` and `/library#link-{id}` open in front of that volume.
@@ -84,6 +85,7 @@ Project entries are hardcoded in `src/data/projects.ts` as a typed `Project[]` a
 | --------------------- | -------- | --------------------------------------------------- |
 | `API_TOKEN`           | Yes      | api-ninjas.com key for the joke                     |
 | `GITHUB_TOKEN`        | No       | raises GitHub API rate limit for the stars          |
+| `RAINDROP_TOKEN`      | No       | Raindrop.io test token for the links of /library    |
 | `PUBLIC_BLOG_ENABLED` | No       | set to `true` to show the blog section on /personal |
 
 ## Accessibility
