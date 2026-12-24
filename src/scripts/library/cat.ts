@@ -20,7 +20,7 @@ import {
 	Vector3
 } from 'three';
 import { blend, blob, carve, limb, mirrorX, mirrorZ, sculpt } from './sculpt';
-import { BAY, BOARDS, SHELF_X, type Floorplan } from './volumes';
+import { BAY, BOARDS, SHELF_X } from './volumes';
 import type { Palette } from './world';
 
 interface Spot {
@@ -54,6 +54,8 @@ export interface Cat {
 const STORAGE_KEY = 'library-cat';
 const SIZE = 1.25;
 const TAIL_RADIUS = 0.017;
+/** The aisle is endless, the hiding places are not: all within these bays from the entrance. */
+const HIDING_BAYS = 5;
 
 const readSpot = (last: number) => {
 	try {
@@ -162,7 +164,7 @@ const SLIP = /* glsl */ `
 	}
 `;
 
-export const createCat = (plan: Floorplan, palette: Palette): Cat => {
+export const createCat = (palette: Palette): Cat => {
 	const top = BOARDS[BOARDS.length - 1];
 	const onShelf = (side: -1 | 1, bay: number): Spot => ({
 		x: side * (SHELF_X + 0.13),
@@ -173,8 +175,8 @@ export const createCat = (plan: Floorplan, palette: Palette): Cat => {
 	});
 	const spots: Spot[] = [
 		onShelf(1, 1),
-		onShelf(-1, plan.bays - 1),
-		{ x: 0.95, y: 0, z: plan.end - 0.7, rotation: -0.3, hanging: false },
+		onShelf(-1, HIDING_BAYS - 1),
+		{ x: 1.45, y: 0, z: -HIDING_BAYS * BAY - 0.7, rotation: -0.3, hanging: false },
 		// Home, by the entrance
 		{ x: -0.8, y: 0, z: 0.7, rotation: 0.3, hanging: false }
 	];

@@ -95,8 +95,9 @@ export const setupLibrary = () => {
 
 	const stepBy = (delta: number) => {
 		if (volumes.length === 0) return;
-		const from = typeof selected === 'number' ? selected : delta > 0 ? -1 : 0;
-		select((from + delta + volumes.length) % volumes.length);
+		// With nothing open, start from where the visitor is
+		if (typeof selected !== 'number') select(engine?.closest() ?? 0);
+		else select((selected + delta + volumes.length) % volumes.length);
 	};
 
 	const selectFromHash = () => {
