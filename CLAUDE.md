@@ -52,6 +52,8 @@ Env vars are read with `import.meta.env.*` (no `PUBLIC_` prefix = server-only).
 
 Project entries are hardcoded in `src/data/projects.ts` as a typed `Project[]` array with bilingual `description` and `longDescription` fields.
 
+The tech stack of the About section lives in `src/data/skills.ts` (`SkillGroup[]`) and is rendered by `src/components/TechStack.astro`: one row per category, one cut-corner box per technology. No skill levels or progress values, on purpose.
+
 ### Personal page
 
 `/personal` (`PersonalPage.astro`) hosts the photo portfolio, the books read and the future blog, split into tabs:

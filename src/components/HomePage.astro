@@ -6,6 +6,7 @@ import ProjectCard from '../components/ProjectCard.astro';
 import SpotlightProjectCard, {
 	type SpotlightStats
 } from '../components/SpotlightProjectCard.astro';
+import TechStack from '../components/TechStack.astro';
 import gitSeaLogo from '../assets/projects/git-sea.svg';
 import { projects } from '../data/projects';
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -72,14 +73,6 @@ const spotlightPromise = (async (): Promise<SpotlightStats> => {
 })();
 
 const [joke, spotlightStats] = await Promise.all([jokePromise, spotlightPromise]);
-
-const skills = [
-	{ category: 'Backend', items: ['PHP', 'Laravel', 'NestJS', 'Node.js', 'Python'] },
-	{ category: 'Frontend', items: ['Vue.js', 'Svelte', 'React', 'TypeScript', 'Tailwind'] },
-	{ category: 'DevOps', items: ['Docker', 'Terraform', 'CI/CD', 'Linux'] },
-	{ category: 'Database', items: ['MySQL', 'PostgreSQL', 'Redis', 'MongoDB'] },
-	{ category: 'AI', items: ['Claude Code', 'Codex', 'OpenCode', 'Copilot'] }
-];
 ---
 
 <BaseLayout locale={locale}>
@@ -236,9 +229,9 @@ const skills = [
 	<!-- About Section -->
 	<section id="about" class="scroll-mt-4">
 		<div class="mx-auto max-w-7xl px-6 py-20">
-			<div class="grid gap-12 lg:grid-cols-2">
+			<div class="space-y-12">
 				<!-- About text -->
-				<div>
+				<div class="max-w-3xl">
 					<p class="hud-label hud-prefix mb-2" data-scramble>
 						{t.about.pretitle}
 					</p>
@@ -271,33 +264,7 @@ const skills = [
 					</div>
 				</div>
 
-				<!-- Skills -->
-				<div class="cyber-panel p-6">
-					<div class="mb-6 flex items-center justify-between">
-						<h3 class="text-xl font-bold">{t.about.tech_stack}</h3>
-						<span
-							class="font-mono text-xs tracking-widest text-[var(--color-muted)]"
-							aria-hidden="true"
-						>
-							MODULES.LOADED
-						</span>
-					</div>
-
-					<div class="space-y-6">
-						{skills.map((skillGroup) => (
-							<div>
-								<h4 class="neon-text mb-3 font-mono text-sm font-bold tracking-wider uppercase">
-									<span aria-hidden="true">&gt;</span> {skillGroup.category}
-								</h4>
-								<div class="flex flex-wrap gap-2">
-									{skillGroup.items.map((skill) => (
-										<span class="tag">{skill}</span>
-									))}
-								</div>
-							</div>
-						))}
-					</div>
-				</div>
+				<TechStack locale={locale} />
 			</div>
 		</div>
 	</section>
