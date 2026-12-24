@@ -26,6 +26,9 @@ const l = t.library;
 const otherLocale: Locale = locale === 'it' ? 'en' : 'it';
 const articles = await getArticles(locale);
 
+// The 3D view draws every cover up front: more of them would be too heavy, so the rest is list only
+const MAX_INSPIRATIONS_3D = 48;
+
 const hostOf = (url: string) => new URL(url).hostname.replace(/^www\./, '');
 ---
 
@@ -247,11 +250,11 @@ const hostOf = (url: string) => new URL(url).hostname.replace(/^www\./, '');
 				</p>
 			)}
 			<ul class="space-y-4">
-				{inspirations?.map(({ id, name, owner, url, description, topics }) => (
+				{inspirations?.map(({ id, name, owner, url, description, topics }, i) => (
 					<li
 						id={`star-${id}`}
 						class="cyber-panel scroll-mt-6 p-5"
-						data-volume
+						data-volume={i < MAX_INSPIRATIONS_3D ? '' : undefined}
 						data-kind={l.inspiration}
 						data-action={l.visit_repo}
 					>

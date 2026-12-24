@@ -4,6 +4,7 @@ import MotionToggle from './MotionToggle.astro';
 import ThemeToggle from './ThemeToggle.astro';
 import { FORCED_THEME } from '../theme';
 import { translations, type Locale } from '../i18n/translations';
+import { libraryPath } from '../lib/library';
 
 interface Props {
 	locale: Locale;
@@ -30,6 +31,7 @@ const otherLang = locale === 'it' ? 'en' : 'it';
 
 const navLinks = [
 	{ href: `${homeHref}#projects`, label: t.nav.projects },
+	{ href: libraryPath(locale), label: t.nav.library },
 	{ href: `${homeHref}#about`, label: t.nav.about },
 	{ href: personalHref, label: t.nav.personal }
 ];

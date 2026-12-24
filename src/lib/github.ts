@@ -1,7 +1,7 @@
 const USER = 'ehystiv';
 
-/** Newest stars shown: 8 full bays of shelves, like the saved links. */
-const MAX_INSPIRATIONS = 48;
+/** Largest page allowed by the API. */
+const PER_PAGE = 100;
 
 /** The token is optional: it raises the rate limit. */
 const token = import.meta.env.GITHUB_TOKEN as string | undefined;
@@ -31,15 +31,24 @@ interface GitHubRepo {
 	private: boolean;
 }
 
-/** Starred repositories, newest star first; null when GitHub can't be read. */
+const getStars = async (page: number): Promise<GitHubRepo[]> => {
+	const response = await fetch(
+		`https://api.github.com/users/${USER}/starred?sort=created&direction=desc&per_page=${PER_PAGE}&page=${page}`,
+		{ headers: githubHeaders, signal: AbortSignal.timeout(8000) }
+	);
+	if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
+	return response.json();
+};
+
+/** All the starred repositories, newest star first; null when GitHub can't be read. */
 export const getInspirations = async (): Promise<Inspiration[] | null> => {
 	try {
-		const response = await fetch(
-			`https://api.github.com/users/${USER}/starred?sort=created&direction=desc&per_page=${MAX_INSPIRATIONS}`,
-			{ headers: githubHeaders, signal: AbortSignal.timeout(8000) }
-		);
-		if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
-		const repos = (await response.json()) as GitHubRepo[];
+		const repos: GitHubRepo[] = [];
+		for (let page = 1; ; page++) {
+			const stars = await getStars(page);
+			repos.push(...stars);
+			if (stars.length < PER_PAGE) break;
+		}
 		return repos
 			.filter((repo) => !repo.private)
 			.map((repo) => ({

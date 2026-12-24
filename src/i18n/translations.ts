@@ -66,6 +66,7 @@ export const translations = {
 		},
 		nav: {
 			projects: 'Progetti',
+			library: 'Library',
 			about: 'About',
 			personal: 'Personal',
 			github: 'GitHub'
@@ -257,6 +258,7 @@ export const translations = {
 		},
 		nav: {
 			projects: 'Projects',
+			library: 'Library',
 			about: 'About',
 			personal: 'Personal',
 			github: 'GitHub'
