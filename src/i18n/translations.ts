@@ -98,6 +98,28 @@ export const translations = {
 			selected: 'Volume selezionato',
 			hint_mouse: 'Trascina per guardare. Rotella o WASD per muoverti. Clicca un volume.',
 			hint_touch: 'Scorri in verticale per camminare, in orizzontale per girarti. Tocca un volume.',
+			cat: {
+				kind: 'Fuori catalogo',
+				title: 'Gatto',
+				notes: [
+					{
+						meta: 'Avvistamento 1 di 3',
+						text: 'Nessuno ricorda di averlo archiviato. Dorme qui perché i dati sono caldi.'
+					},
+					{
+						meta: 'Avvistamento 2 di 3',
+						text: 'Ancora lui. Si è spostato appena hai distolto lo sguardo.'
+					},
+					{
+						meta: 'Avvistamento 3 di 3',
+						text: 'Ha finito i nascondigli. Sta decidendo se fidarsi di te.'
+					},
+					{
+						meta: 'Residente',
+						text: "Ti ha adottato. D'ora in poi ti aspetta all'ingresso."
+					}
+				]
+			},
 			back: 'Torna alla libreria',
 			other_language: 'Questo articolo è disponibile solo in inglese.'
 		},
@@ -258,6 +280,28 @@ export const translations = {
 			selected: 'Selected volume',
 			hint_mouse: 'Drag to look around. Wheel or WASD to move. Click a volume.',
 			hint_touch: 'Swipe up or down to walk, sideways to turn. Tap a volume.',
+			cat: {
+				kind: 'Not in the catalogue',
+				title: 'Cat',
+				notes: [
+					{
+						meta: 'Sighting 1 of 3',
+						text: 'Nobody remembers filing it. It sleeps here because data is warm.'
+					},
+					{
+						meta: 'Sighting 2 of 3',
+						text: 'The same cat. It moved as soon as you looked away.'
+					},
+					{
+						meta: 'Sighting 3 of 3',
+						text: 'It has run out of hiding places. It is deciding whether to trust you.'
+					},
+					{
+						meta: 'Resident',
+						text: 'It has adopted you. From now on it waits for you at the entrance.'
+					}
+				]
+			},
 			back: 'Back to the library',
 			other_language: 'This article is only available in Italian.'
 		},
