@@ -1,0 +1,10 @@
+---
+// Private page, rendered at every visit: its path is excluded from ISR in astro.config.mjs
+import EditorPage from '../../../components/EditorPage.astro';
+import { isOwner, terminalPath } from '../../../lib/auth';
+
+if (!isOwner(Astro.cookies)) return Astro.redirect(terminalPath('en'));
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+---
+
+<EditorPage />

@@ -7,3 +7,6 @@ bun.lockb
 
 # Miscellaneous
 /public/
+
+# Written by the editor of /terminal
+/src/content/blog/

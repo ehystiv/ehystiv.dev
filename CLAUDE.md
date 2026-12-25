@@ -89,7 +89,8 @@ The tech stack of the About section lives in `src/data/skills.ts` (`SkillGroup[]
 - **Login** — `src/lib/auth.ts` + `src/pages/api/auth/`: GitHub OAuth with PKCE, no scopes, one allowed account (`OWNER_ID`). No database: the session is an HMAC-signed `HttpOnly` cookie, valid 30 days, signed with `GITHUB_OAUTH_CLIENT_SECRET` (a new secret ends every session). Without the two OAuth variables the page says that login is not configured.
 - **Never cached** — private routes and `/api/*` are in `isr.exclude` in `astro.config.mjs`. A private route missing there would be cached by ISR and served to everyone. Check the session (`isOwner`) in each page before rendering private data.
 - **The repository is public**: private data must come from an external service at request time, never from a file here.
-- **Panels** — `Terminal.astro`: Projects (open PRs, issues and latest commits, `src/lib/github.ts`), Books (`src/data/books.ts`), To read (Raindrop.io with private notes, `getReadingList`). A source that fails shows an error in its own list.
+- **Panels** — `Terminal.astro`: Projects (open PRs, issues and latest commits, `src/lib/github.ts`), Books (`src/data/books.ts`), To read (Raindrop.io with private notes, `getReadingList`), Articles (`TerminalArticles.astro`). A source that fails shows an error in its own list.
+- **Article editor** — `/terminal/editor` (`EditorPage.astro`, `src/scripts/editor.ts`), saved through `POST /api/articles`. `src/lib/editor.ts` reads and commits the Markdown files on `main` with the GitHub API (`GITHUB_EDITOR_TOKEN`), so it always shows the repository, not the last deploy. Drafts are public in the repository, by choice. Before the commit it checks what would break the build: the front matter (`articleSchema` in `src/lib/article.ts`, shared with `content.config.ts`) and images with a relative path. The file `sha` stops it from overwriting a newer version. Images (`resize-image.ts`, `POST /api/images`) are resized in the browser, which also drops their location data, and stored as Git blobs without a commit; saving commits the ones used in the text to `public/blog/`, in the same commit as the article. The preview uses `marked`, close to but not the same as Astro's renderer (no code highlighting).
 - The menu style is shared with `ProjectsMenu.astro`: `src/styles/registry.css` and `src/scripts/registry.ts`.
 
 ### Analytics
@@ -102,6 +103,7 @@ The tech stack of the About section lives in `src/data/skills.ts` (`SkillGroup[]
 | ---------------------------- | -------- | --------------------------------------------------- |
 | `API_TOKEN`                  | Yes      | api-ninjas.com key for the joke                     |
 | `GITHUB_TOKEN`               | No       | raises GitHub API rate limit for the stars          |
+| `GITHUB_EDITOR_TOKEN`        | No       | saves the articles written in /terminal             |
 | `RAINDROP_TOKEN`             | No       | Raindrop.io test token for the links of /library    |
 | `GITHUB_OAUTH_CLIENT_ID`     | No       | OAuth app for the login of /terminal                |
 | `GITHUB_OAUTH_CLIENT_SECRET` | No       | secret of that app; it also signs the sessions      |
