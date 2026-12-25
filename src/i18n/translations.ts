@@ -187,7 +187,7 @@ export const translations = {
 				body: 'Testo in Markdown',
 				image: 'Aggiungi immagine',
 				image_hint:
-					"JPEG, PNG o WebP. Va dove si trova il cursore, ridotta a 1920 pixel e senza dati sulla posizione. Entra nel repository quando salvi l'articolo.",
+					"JPEG, PNG o WebP. Va dove si trova il cursore, ridotta a 1920 pixel e senza dati sulla posizione. Entra nel repository quando salvi l'articolo. Se la togli dal testo e salvi, viene eliminata.",
 				image_alt: "Descrizione dell'immagine",
 				uploading: 'Caricamento immagine in corso…',
 				uploaded: "Immagine inserita. Scrivi la descrizione, poi salva l'articolo.",
@@ -196,6 +196,10 @@ export const translations = {
 				publish: 'Pubblica',
 				update: 'Aggiorna',
 				unpublish: 'Riporta in bozza',
+				delete: 'Elimina articolo',
+				delete_confirm:
+					'Eliminare la versione {lang} di questo articolo e le immagini che nessun altro articolo usa?',
+				deleting: 'Eliminazione in corso…',
 				saving: 'Salvataggio in corso…',
 				saved_draft: 'Bozza salvata nel repository.',
 				saved_published: 'Articolo salvato. Sarà sul sito alla fine del deploy di Vercel.',
@@ -461,7 +465,7 @@ export const translations = {
 				body: 'Markdown text',
 				image: 'Add an image',
 				image_hint:
-					'JPEG, PNG or WebP. It goes where the cursor is, reduced to 1920 pixels and without location data. It enters the repository when you save the article.',
+					'JPEG, PNG or WebP. It goes where the cursor is, reduced to 1920 pixels and without location data. It enters the repository when you save the article. Remove it from the text and save to delete it.',
 				image_alt: 'Image description',
 				uploading: 'Uploading the image…',
 				uploaded: 'Image added. Write its description, then save the article.',
@@ -470,6 +474,10 @@ export const translations = {
 				publish: 'Publish',
 				update: 'Update',
 				unpublish: 'Back to draft',
+				delete: 'Delete article',
+				delete_confirm:
+					'Delete the {lang} version of this article and the images that no other article uses?',
+				deleting: 'Deleting…',
 				saving: 'Saving…',
 				saved_draft: 'Draft saved in the repository.',
 				saved_published: 'Article saved. It will be on the site when the Vercel deploy ends.',

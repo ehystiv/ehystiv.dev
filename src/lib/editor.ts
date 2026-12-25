@@ -182,7 +182,7 @@ export const uploadImage = async (
 };
 
 /** The uploaded images still used in the text, as entries of the Git tree. */
-const usedImages = (json: string, body: string) => {
+const usedImages = (json: string, body: string): TreeEntry[] => {
 	const images: unknown = JSON.parse(json || '[]');
 	if (!Array.isArray(images)) throw new Error('unexpected list of images');
 	return (images as { path: unknown; sha: unknown }[])
@@ -193,7 +193,70 @@ const usedImages = (json: string, body: string) => {
 		.map(({ path, sha }) => ({ path: `public${path}`, mode: '100644', type: 'blob', sha }));
 };
 
-/** Commits one article and its new images to the main branch, which starts a deploy. */
+/** Entry of a Git tree: `content` or `sha` writes the file, a null `sha` deletes it. */
+interface TreeEntry {
+	path: string;
+	mode: string;
+	type: string;
+	content?: string;
+	sha?: string | null;
+}
+
+const getHead = async () =>
+	(await send<{ object: { sha: string } }>(`git/ref/heads/${BRANCH}`)).object.sha;
+
+const readFile = async (path: string, ref: string) => {
+	const response = await request(`contents/${path}?ref=${ref}`);
+	if (response.status === 404) return null;
+	if (!response.ok) throw new GitHubError(response.status, path);
+	const { content, sha } = (await response.json()) as { content: string; sha: string };
+	return { sha, source: Buffer.from(content, 'base64').toString('utf8') };
+};
+
+/** Commits the changes on top of `head`, which starts a deploy. */
+const commit = async (head: string, message: string, entries: TreeEntry[]) => {
+	const { tree: base } = await send<{ tree: { sha: string } }>(`git/commits/${head}`);
+	const tree = await send<{ sha: string }>('git/trees', { base_tree: base.sha, tree: entries });
+	const { sha } = await send<{ sha: string }>('git/commits', {
+		message,
+		tree: tree.sha,
+		parents: [head]
+	});
+	// Without `force` GitHub refuses it if the branch has moved in the meantime
+	await send(`git/refs/heads/${BRANCH}`, { sha }, 'PATCH');
+};
+
+const imagesIn = (source: string) =>
+	new Set(source.match(/\/blog\/[a-z0-9-]+\.(?:jpg|png|webp)/g) ?? []);
+
+/** Deletes the images that an article no longer has, unless another article shows them. */
+const unusedImages = async (
+	head: string,
+	article: { lang: Locale; slug: string },
+	before: string,
+	after = ''
+): Promise<TreeEntry[]> => {
+	const kept = imagesIn(after);
+	const removed = [...imagesIn(before)].filter((path) => !kept.has(path));
+	if (removed.length === 0) return [];
+
+	const response = await request(`contents/public/blog?ref=${head}`);
+	if (response.status === 404) return [];
+	if (!response.ok) throw new GitHubError(response.status, 'public/blog');
+	// GitHub refuses to delete a file that doesn't exist
+	const files = new Set(((await response.json()) as { name: string }[]).map(({ name }) => name));
+
+	const articles = (await Promise.all([listFolder('it'), listFolder('en')])).flat();
+	const used = articles
+		.filter(({ lang, slug }) => lang !== article.lang || slug !== article.slug)
+		.map(({ body }) => body)
+		.join('\n');
+	return removed
+		.filter((path) => files.has(path.slice('/blog/'.length)) && !used.includes(path))
+		.map((path) => ({ path: `public${path}`, mode: '100644', type: 'blob', sha: null }));
+};
+
+/** Commits one article and its images to the main branch. */
 export const saveArticle = async (
 	form: FormData
 ): Promise<{ sha: string } | { error: EditorError }> => {
@@ -231,28 +294,46 @@ export const saveArticle = async (
 		const images = usedImages(text('images'), body);
 		const path = `${FOLDER}/${lang}/${slug}.md`;
 
-		const head = (await send<{ object: { sha: string } }>(`git/ref/heads/${BRANCH}`)).object.sha;
-		const current = await request(`contents/${path}?ref=${head}`);
-		if (!current.ok && current.status !== 404) throw new GitHubError(current.status, path);
-		const currentSha = current.ok ? ((await current.json()) as { sha: string }).sha : '';
-		if (currentSha !== text('sha')) return { error: 'conflict' };
-
-		const { tree: base } = await send<{ tree: { sha: string } }>(`git/commits/${head}`);
-		const tree = await send<{ sha: string }>('git/trees', {
-			base_tree: base.sha,
-			tree: [{ path, mode: '100644', type: 'blob', content: source }, ...images]
-		});
-		const commit = await send<{ sha: string }>('git/commits', {
-			message: `Blog: ${fields.data.title} (${lang}${fields.data.draft ? ', bozza' : ''})`,
-			tree: tree.sha,
-			parents: [head]
-		});
-		// Without `force` GitHub refuses it if the branch has moved in the meantime
-		await send(`git/refs/heads/${BRANCH}`, { sha: commit.sha }, 'PATCH');
+		const head = await getHead();
+		const current = await readFile(path, head);
+		if ((current?.sha ?? '') !== text('sha')) return { error: 'conflict' };
+		await commit(
+			head,
+			`Blog: ${fields.data.title} (${lang}${fields.data.draft ? ', bozza' : ''})`,
+			[
+				{ path, mode: '100644', type: 'blob', content: source },
+				...images,
+				...(await unusedImages(head, { lang, slug }, current?.source ?? '', source))
+			]
+		);
 
 		// Same id that Git gives to the file
 		const size = Buffer.byteLength(source);
 		return { sha: createHash('sha1').update(`blob ${size}\0${source}`).digest('hex') };
+	} catch (error) {
+		return { error: toError(error) };
+	}
+};
+
+/** Deletes one article, in one language, and the images that no other article uses. */
+export const deleteArticle = async (
+	form: FormData
+): Promise<{ deleted: true } | { error: EditorError }> => {
+	if (!token) return { error: 'unconfigured' };
+	const lang = form.get('lang');
+	const slug = String(form.get('slug'));
+	if ((lang !== 'it' && lang !== 'en') || !isSlug(slug)) return { error: 'invalid' };
+
+	try {
+		const path = `${FOLDER}/${lang}/${slug}.md`;
+		const head = await getHead();
+		const current = await readFile(path, head);
+		if (!current || current.sha !== form.get('sha')) return { error: 'conflict' };
+		await commit(head, `Blog: elimina ${slug} (${lang})`, [
+			{ path, mode: '100644', type: 'blob', sha: null },
+			...(await unusedImages(head, { lang, slug }, current.source))
+		]);
+		return { deleted: true };
 	} catch (error) {
 		return { error: toError(error) };
 	}

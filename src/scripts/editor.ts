@@ -15,6 +15,8 @@ if (form) {
 	const buttons = form.querySelectorAll<HTMLButtonElement>('button[type="submit"]');
 	const messages = JSON.parse(form.dataset.messages!) as {
 		saving: string;
+		deleting: string;
+		delete_confirm: string;
 		uploading: string;
 		uploaded: string;
 		image_alt: string;
@@ -86,12 +88,13 @@ if (form) {
 
 	const post = async (
 		url: string,
-		data: FormData
-	): Promise<{ sha?: string; path?: string; error?: string }> => {
+		data: FormData,
+		method = 'POST'
+	): Promise<{ sha?: string; path?: string; deleted?: boolean; error?: string }> => {
 		busy = true;
 		buttons.forEach((button) => button.setAttribute('aria-disabled', 'true'));
 		try {
-			return await (await fetch(url, { method: 'POST', body: data })).json();
+			return await (await fetch(url, { method, body: data })).json();
 		} catch {
 			return { error: 'failed' };
 		} finally {
@@ -151,6 +154,24 @@ if (form) {
 		void addImage(file);
 	});
 
+	const remove = document.querySelector<HTMLButtonElement>('#editor-delete')!;
+	remove.addEventListener('click', async () => {
+		const question = messages.delete_confirm.replace('{lang}', lang.value.toUpperCase());
+		if (busy || !window.confirm(question)) return;
+		const data = new FormData();
+		data.set('lang', lang.value);
+		data.set('slug', slug.value);
+		data.set('sha', sha.value);
+		showStatus(messages.deleting);
+		const { deleted, error } = await post('/api/articles', data, 'DELETE');
+		if (!deleted) {
+			showError(error);
+			return;
+		}
+		unsaved = false;
+		location.assign(remove.dataset.back!);
+	});
+
 	form.addEventListener('submit', async (event) => {
 		event.preventDefault();
 		if (busy) return;
@@ -171,6 +192,7 @@ if (form) {
 			return;
 		}
 		sha.value = result.sha;
+		remove.hidden = false;
 		fixPath();
 		form.toggleAttribute('data-published', !draft);
 		showStatus(draft ? messages.draft : messages.published);

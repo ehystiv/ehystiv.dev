@@ -36,6 +36,8 @@ const published = article ? !article.data.draft : false;
 const heading = article ? e.edit_title : e.new_title;
 const messages = {
 	saving: e.saving,
+	deleting: e.deleting,
+	delete_confirm: e.delete_confirm,
 	uploading: e.uploading,
 	uploaded: e.uploaded,
 	image_alt: e.image_alt,
@@ -169,6 +171,15 @@ const messages = {
 						<span data-when="draft">{e.draft}</span>
 						<span data-when="published">{e.published}</span>
 					</p>
+					<button
+						type="button"
+						id="editor-delete"
+						class="btn-cyber editor-delete ml-auto"
+						hidden={!article}
+						data-back={terminalPath(locale)}
+					>
+						{e.delete}
+					</button>
 				</div>
 				<p id="editor-status" role="status" class="mt-4 min-h-6 font-mono text-sm" />
 				<p class="text-sm text-[var(--color-muted)]">{e.public_note}</p>
@@ -233,6 +244,16 @@ const messages = {
 	/* Wrapped: a scrolling box would need its own keyboard focus */
 	#editor-preview :global(pre) {
 		white-space: pre-wrap;
+	}
+
+	.editor-delete {
+		--btn-line: var(--color-accent-hot);
+		color: var(--color-accent-hot);
+	}
+
+	.editor-delete:hover {
+		color: var(--color-ink);
+		background-color: var(--color-accent-hot);
 	}
 
 	#editor-status[data-error] {
