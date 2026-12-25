@@ -10,7 +10,7 @@ export default defineConfig({
 		isr: {
 			expiration: 60 * 60 * 6,
 			// Behind the login: never cached. Any new private route must match here
-			exclude: [/^\/(en\/)?terminal$/, /^\/api\//]
+			exclude: [/^\/(en\/)?terminal(\/|$)/, /^\/api\//]
 		}
 	}),
 	i18n: {

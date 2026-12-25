@@ -1,0 +1,64 @@
+---
+// Articles in the repository, drafts included, with the links to the editor
+import { translations, type Locale } from '../i18n/translations';
+import { editorConfigured, editorPath, listArticles } from '../lib/editor';
+import { formatDate } from '../lib/library';
+
+interface Props {
+	locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = translations[locale].terminal;
+const other: Locale = locale === 'it' ? 'en' : 'it';
+
+const articles = editorConfigured ? await listArticles() : [];
+const languages: Locale[] = ['it', 'en'];
+---
+
+{editorConfigured ? (
+	<>
+		<a href={editorPath(locale)} class="btn-cyber btn-cyber-filled no-underline">
+			{t.new_article}
+		</a>
+		{articles && articles.length > 0 ? (
+			<ul role="list">
+				{articles.map((article) => {
+					const main = (article[locale] ?? article[other])!;
+					return (
+						<li class="border-t border-[var(--color-border)] py-3">
+							<h3 class="font-sans text-base font-semibold tracking-normal [overflow-wrap:anywhere] normal-case">
+								{main.data.title}
+							</h3>
+							<p class="font-mono text-xs text-[var(--color-muted)]">
+								{formatDate(main.data.date, locale)}
+							</p>
+							<div class="mt-2 flex flex-wrap gap-x-6 gap-y-2 font-mono text-sm">
+								{languages.map((lang) => (
+									<span>
+										<a
+											href={editorPath(locale, { lang, slug: main.slug })}
+											class="text-[var(--color-accent-alt)]"
+										>
+											{(article[lang] ? t.edit : t.translate).replace('{lang}', lang.toUpperCase())}
+											<span class="sr-only">: {main.data.title}</span>
+										</a>
+										{article[lang] && (
+											<span class="ml-1 text-xs text-[var(--color-muted)]">
+												({article[lang].data.draft ? t.editor.draft : t.editor.published})
+											</span>
+										)}
+									</span>
+								))}
+							</div>
+						</li>
+					);
+				})}
+			</ul>
+		) : (
+			<p class="text-[var(--color-muted)]">{articles ? t.empty : t.error}</p>
+		)}
+	</>
+) : (
+	<p class="text-[var(--color-muted)]">{t.editor.errors.unconfigured}</p>
+)}

@@ -1,5 +1,6 @@
 ---
 // Private dashboard. Render it only after the session check: it holds the private Raindrop.io notes.
+import TerminalArticles from './TerminalArticles.astro';
 import TerminalList, { type Row } from './TerminalList.astro';
 import { books, type Book } from '../data/books';
 import { translations, type Locale } from '../i18n/translations';
@@ -54,6 +55,7 @@ const panels: {
 			{ title: t.commits, rows: activityRows(commits) }
 		]
 	},
+	{ id: 'articles', label: t.articles, lists: [] },
 	{
 		id: 'books',
 		label: t.books,
@@ -118,6 +120,7 @@ const panels: {
 					class="registry-panel cyber-panel space-y-8 px-5 py-6 md:p-8"
 					data-open={i === 0 ? '' : undefined}
 				>
+					{id === 'articles' && <TerminalArticles locale={locale} />}
 					{lists.map((list) => (
 						<TerminalList locale={locale} {...list} />
 					))}

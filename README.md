@@ -30,6 +30,8 @@ The build output is generated for Vercel (`.vercel/output/`) via `@astrojs/verce
 - `draft: true` keeps an article off the public site; it still shows locally and on Vercel previews.
 - Inspiration: star a repository on GitHub. The page shows all the public ones, refreshed like the links.
 
+Articles can also be written online, in the editor of the private terminal (see below).
+
 They appear in the 3D library at `/library`, linked from the menu. Search engines are told not to index it.
 
 ## Private terminal
@@ -42,6 +44,14 @@ They appear in the 3D library at `/library`, linked from the menu. Search engine
 
 For local development use a second OAuth app, with callback URL `http://localhost:4321/api/auth/callback`.
 
+### Article editor
+
+`/terminal/editor` writes the articles from the browser. Every save is a commit on `main`, so it starts a deploy. Drafts stay off the site but are visible in this repository. To enable it:
+
+1. Create a [fine-grained token](https://github.com/settings/personal-access-tokens/new) for this repository only, with the "Contents" permission set to "Read and write".
+2. Set it on Vercel as `GITHUB_EDITOR_TOKEN`, for Production only.
+3. Deploy again.
+
 This repository is public: never put private data in it, not even for the terminal.
 
 ## Environment variables
@@ -52,6 +62,7 @@ Copy `.env.example` (or create `.env`) with:
 | ---------------------------- | -------- | ---------------------------------------------- |
 | `API_TOKEN`                  | Yes      | api-ninjas.com key for the joke of the day     |
 | `GITHUB_TOKEN`               | No       | raises GitHub API rate limit for stars         |
+| `GITHUB_EDITOR_TOKEN`        | No       | saves the articles written in /terminal        |
 | `RAINDROP_TOKEN`             | No       | Raindrop.io test token for the saved links     |
 | `GITHUB_OAUTH_CLIENT_ID`     | No       | OAuth app for the login of /terminal           |
 | `GITHUB_OAUTH_CLIENT_SECRET` | No       | secret of that app; it also signs the sessions |

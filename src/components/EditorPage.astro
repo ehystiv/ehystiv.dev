@@ -1,0 +1,228 @@
+---
+// Editor of the articles. Render it only after the session check.
+// ?lang= and ?slug= open an article; when that file doesn't exist yet, it is a new translation.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { translations, type Locale } from '../i18n/translations';
+import { terminalPath } from '../lib/auth';
+import { editorConfigured, isSlug, readArticle, type ArticleFile } from '../lib/editor';
+import '../styles/article.css';
+
+const locale = (Astro.currentLocale ?? 'it') as Locale;
+const t = translations[locale].terminal;
+const e = t.editor;
+
+const params = Astro.url.searchParams;
+const lang: Locale = (params.get('lang') ?? locale) === 'en' ? 'en' : 'it';
+const slug = params.get('slug') ?? '';
+const known = isSlug(slug);
+
+let article: ArticleFile | null = null;
+let translated: ArticleFile | null = null;
+let error = editorConfigured ? null : e.errors.unconfigured;
+if (known && editorConfigured) {
+	try {
+		article = await readArticle(lang, slug);
+		if (!article) translated = await readArticle(lang === 'it' ? 'en' : 'it', slug);
+	} catch (reason) {
+		console.error('Error opening an article:', reason);
+		error = t.error;
+	}
+}
+
+const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Rome' });
+const source = (article ?? translated)?.data;
+const date = source?.date.toISOString().slice(0, 10) ?? today;
+const published = article ? !article.data.draft : false;
+const heading = article ? e.edit_title : e.new_title;
+const messages = {
+	saving: e.saving,
+	draft: e.saved_draft,
+	published: e.saved_published,
+	errors: e.errors
+};
+---
+
+<BaseLayout locale={locale} title={e.meta_title} description={t.meta_description} noindex>
+	<section class="mx-auto max-w-7xl px-6 py-16">
+		<a href={terminalPath(locale)} class="font-mono text-sm font-bold uppercase">
+			<span class="mr-1" aria-hidden="true">
+				←
+			</span>
+			{e.back}
+		</a>
+		<h1 class="neon-text mt-8 text-3xl font-black md:text-5xl">{heading}</h1>
+
+		{error ? (
+			<p role="alert" class="mt-8 font-mono text-sm text-[var(--color-accent-hot)]">
+				{error}
+			</p>
+		) : (
+			<form
+				id="editor"
+				class="editor mt-8"
+				data-messages={JSON.stringify(messages)}
+				data-published={published ? '' : undefined}
+			>
+				<noscript>
+					<p class="mb-6 text-[var(--color-accent-hot)]">{e.no_js}</p>
+				</noscript>
+				<input type="hidden" name="sha" value={article?.sha} />
+
+				<div class="grid gap-5 md:grid-cols-2">
+					<label>
+						<span>{e.title}</span>
+						<input name="title" required value={article?.data.title} autocomplete="off" />
+					</label>
+					<label>
+						<span>{e.description}</span>
+						<input
+							name="description"
+							required
+							value={article?.data.description}
+							autocomplete="off"
+						/>
+					</label>
+					<label>
+						<span>{e.date}</span>
+						<input type="date" name="date" required value={date} />
+					</label>
+					<label>
+						<span>{e.tags}</span>
+						<input
+							name="tags"
+							value={source?.tags.join(', ')}
+							autocomplete="off"
+							autocapitalize="none"
+						/>
+					</label>
+					<label>
+						<span>{e.language}</span>
+						<select name="lang" disabled={known}>
+							<option value="it" selected={lang === 'it'}>
+								Italiano
+							</option>
+							<option value="en" selected={lang === 'en'}>
+								English
+							</option>
+						</select>
+					</label>
+					<label>
+						<span>{e.slug}</span>
+						<input
+							name="slug"
+							required
+							pattern="[a-z0-9]+(-[a-z0-9]+)*"
+							value={known ? slug : ''}
+							readonly={known}
+							autocomplete="off"
+							autocapitalize="none"
+							spellcheck="false"
+							aria-describedby="slug-hint"
+						/>
+						<small id="slug-hint" class="text-xs text-[var(--color-muted)]">
+							{e.slug_hint}
+						</small>
+					</label>
+				</div>
+
+				<div class="mt-8 grid gap-5 lg:grid-cols-2">
+					<label class="min-w-0">
+						<span>{e.body}</span>
+						<textarea name="body" rows="24" set:text={article?.body ?? ''}></textarea>
+					</label>
+					<div class="flex min-w-0 flex-col">
+						<h2 class="editor-label">{e.preview}</h2>
+						<div
+							id="editor-preview"
+							class="article-body prose prose-lg max-w-none flex-1 border border-[var(--color-border)] p-5 [overflow-wrap:anywhere]"
+						/>
+					</div>
+				</div>
+
+				<div class="mt-8 flex flex-wrap items-center gap-4">
+					<button type="submit" class="btn-cyber btn-cyber-filled" value="false">
+						<span data-when="draft">{e.publish}</span>
+						<span data-when="published">{e.update}</span>
+					</button>
+					<button type="submit" class="btn-cyber" value="true">
+						<span data-when="draft">{e.save_draft}</span>
+						<span data-when="published">{e.unpublish}</span>
+					</button>
+					<p class="tag">
+						<span data-when="draft">{e.draft}</span>
+						<span data-when="published">{e.published}</span>
+					</p>
+				</div>
+				<p id="editor-status" role="status" class="mt-4 min-h-6 font-mono text-sm" />
+				<p class="text-sm text-[var(--color-muted)]">{e.public_note}</p>
+			</form>
+		)}
+	</section>
+</BaseLayout>
+
+<style>
+	.editor label {
+		display: block;
+	}
+
+	.editor label > span,
+	.editor-label {
+		display: block;
+		margin-bottom: 0.4rem;
+		font-family: var(--font-mono);
+		font-size: 0.8125rem;
+		font-weight: 700;
+		line-height: 1.5;
+		letter-spacing: 0;
+		text-transform: none;
+		color: var(--color-accent-alt);
+	}
+
+	.editor input,
+	.editor select,
+	.editor textarea {
+		display: block;
+		width: 100%;
+		min-height: 2.9rem;
+		padding: 0.6rem 0.9rem;
+		border: 1px solid var(--color-border);
+		background-color: var(--color-surface);
+		color: var(--color-fg);
+		font-family: var(--font-mono);
+		/* Below 16px iOS zooms the page when the field gets the focus */
+		font-size: 1rem;
+	}
+
+	:global(.dark) .editor {
+		color-scheme: dark;
+	}
+
+	.editor textarea {
+		min-height: 36rem;
+		resize: vertical;
+	}
+
+	.editor input[readonly],
+	.editor select:disabled {
+		color: var(--color-muted);
+		opacity: 1;
+	}
+
+	.editor[data-published] [data-when='draft'],
+	.editor:not([data-published]) [data-when='published'] {
+		display: none;
+	}
+
+	/* Wrapped: a scrolling box would need its own keyboard focus */
+	#editor-preview :global(pre) {
+		white-space: pre-wrap;
+	}
+
+	#editor-status[data-error] {
+		color: var(--color-accent-hot);
+	}
+</style>
+
+<script>
+	import '../scripts/editor';
+</script>
