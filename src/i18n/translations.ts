@@ -24,7 +24,7 @@ export const translations = {
 		},
 		about: {
 			pretitle: 'Chi sono',
-			title: 'ABOUT',
+			title: 'SU DI ME',
 			p1_pre: 'Sono un',
 			p1_post: 'del 1997, appassionato di tecnologia e sviluppo software.',
 			p2_pre: 'Mi occupo di sviluppo web da diversi anni, specializzandomi in backend con',
@@ -68,7 +68,7 @@ export const translations = {
 		nav: {
 			projects: 'Progetti',
 			library: 'Library',
-			about: 'About',
+			about: 'Su di me',
 			personal: 'Personal',
 			terminal: 'Terminale',
 			github: 'GitHub'
