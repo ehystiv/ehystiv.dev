@@ -1,6 +1,7 @@
 ---
 // Editor of the articles. Render it only after the session check.
 // ?lang= and ?slug= open an article; when that file doesn't exist yet, it is a new translation.
+import ConfirmDialog from './ConfirmDialog.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { translations, type Locale } from '../i18n/translations';
 import { terminalPath } from '../lib/auth';
@@ -37,7 +38,6 @@ const heading = article ? e.edit_title : e.new_title;
 const messages = {
 	saving: e.saving,
 	deleting: e.deleting,
-	delete_confirm: e.delete_confirm,
 	uploading: e.uploading,
 	uploaded: e.uploaded,
 	image_alt: e.image_alt,
@@ -186,6 +186,23 @@ const messages = {
 			</form>
 		)}
 	</section>
+
+	<ConfirmDialog
+		locale={locale}
+		id="confirm-delete"
+		title={e.delete}
+		text={e.delete_confirm}
+		confirm={e.delete_yes}
+		cancel={e.delete_no}
+	/>
+	<ConfirmDialog
+		locale={locale}
+		id="confirm-leave"
+		title={e.leave}
+		text={e.leave_confirm}
+		confirm={e.leave_yes}
+		cancel={e.leave_no}
+	/>
 </BaseLayout>
 
 <style>
