@@ -141,6 +141,33 @@ export const translations = {
 				script: 'La vista 3D richiede JavaScript.'
 			}
 		},
+		terminal: {
+			meta_title: 'Terminale | Stefano Bichicchi',
+			meta_description: 'Area riservata.',
+			title: 'TERMINALE',
+			restricted: 'Accesso riservato',
+			personal: 'Terminale personale',
+			login: 'Accedi con GitHub',
+			logout: 'Esci',
+			errors: {
+				denied: 'Questo account GitHub non è autorizzato.',
+				failed: 'Accesso non riuscito. Riprova.',
+				unconfigured: 'Il login non è configurato in questo ambiente.'
+			},
+			updated: 'Aggiornato alle {time}',
+			projects: 'Progetti',
+			pull_requests: 'PR aperte',
+			issues: 'Issue aperte',
+			commits: 'Ultimi commit',
+			books: 'Letture',
+			reading: 'In corso',
+			read_in: 'Letti nel {year}',
+			links: 'Da leggere',
+			latest_links: 'Ultimi link salvati',
+			note: 'Nota',
+			empty: 'Niente da mostrare.',
+			error: 'Dati non raggiungibili. Ricarica la pagina tra qualche minuto.'
+		},
 		personal: {
 			pretitle: 'Fuori dal codice',
 			title: 'PERSONAL',
@@ -339,6 +366,33 @@ export const translations = {
 				error: 'The 3D view did not start. Press "Enter 3D" to try again.',
 				script: 'The 3D view needs JavaScript.'
 			}
+		},
+		terminal: {
+			meta_title: 'Terminal | Stefano Bichicchi',
+			meta_description: 'Restricted area.',
+			title: 'TERMINAL',
+			restricted: 'Restricted access',
+			personal: 'Personal terminal',
+			login: 'Sign in with GitHub',
+			logout: 'Sign out',
+			errors: {
+				denied: 'This GitHub account is not authorized.',
+				failed: 'Sign-in failed. Try again.',
+				unconfigured: 'Sign-in is not configured in this environment.'
+			},
+			updated: 'Updated at {time}',
+			projects: 'Projects',
+			pull_requests: 'Open PRs',
+			issues: 'Open issues',
+			commits: 'Latest commits',
+			books: 'Books',
+			reading: 'Reading now',
+			read_in: 'Read in {year}',
+			links: 'To read',
+			latest_links: 'Latest saved links',
+			note: 'Note',
+			empty: 'Nothing to show.',
+			error: 'Data unavailable. Reload the page in a few minutes.'
 		},
 		personal: {
 			pretitle: 'Beyond the code',

@@ -1,0 +1,65 @@
+---
+import { translations, type Locale } from '../i18n/translations';
+
+export interface Row {
+	title: string;
+	url?: string;
+	meta?: string;
+	note?: string;
+}
+
+interface Props {
+	locale: Locale;
+	title: string;
+	/** null when the source can't be read */
+	rows: Row[] | null;
+	/** How many there are in all, when the rows are only the first ones */
+	total?: number;
+}
+
+const { locale, title, rows, total } = Astro.props;
+const t = translations[locale];
+---
+
+<section>
+	<h3 class="mb-2 flex items-center gap-3 font-mono text-sm font-bold text-[var(--color-accent-alt)]">
+		{title}
+		{total ? <span class="tag">{total}</span> : null}
+	</h3>
+	{rows && rows.length > 0 ? (
+		<ul role="list">
+			{rows.map((row) => (
+				<li class="border-t border-[var(--color-border)] py-3">
+					{row.url ? (
+						<a
+							href={row.url}
+							target="_blank"
+							rel="noopener noreferrer"
+							class="font-semibold [overflow-wrap:anywhere] no-underline hover:text-[var(--color-accent)]"
+						>
+							{row.title}
+							<span class="sr-only">{t.a11y.new_tab}</span>
+						</a>
+					) : (
+						<p class="font-semibold">{row.title}</p>
+					)}
+					{row.meta && (
+						<p class="font-mono text-xs [overflow-wrap:anywhere] text-[var(--color-muted)]">
+							{row.meta}
+						</p>
+					)}
+					{row.note && (
+						<p class="mt-2 border-l-2 border-[var(--color-accent-hot)] pl-3 [overflow-wrap:anywhere] whitespace-pre-line">
+							<span class="sr-only">{t.terminal.note}: </span>
+							{row.note}
+						</p>
+					)}
+				</li>
+			))}
+		</ul>
+	) : (
+		<p class="border-t border-[var(--color-border)] py-3 text-[var(--color-muted)]">
+			{rows ? t.terminal.empty : t.terminal.error}
+		</p>
+	)}
+</section>

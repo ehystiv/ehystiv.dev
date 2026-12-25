@@ -72,7 +72,7 @@ The tech stack of the About section lives in `src/data/skills.ts` (`SkillGroup[]
 `/library` is a virtual library in a 3D cyberspace: three rows of shelves, articles on the left, inspirations in the middle, saved links on the right. It is linked from the header menu (`Library`), while the page and the articles stay `noindex` (`noindex` prop of `BaseLayout`).
 
 - **Content** — Astro content collections (`src/content.config.ts`). Articles: `src/content/blog/{it,en}/{slug}.md`, same slug for the two translations; a missing translation falls back to the other language with a notice. Queries go through `src/lib/library.ts`: articles with `draft: true` show in dev and on Vercel previews (`VERCEL_ENV=preview`), never in production.
-- **Saved links** — `src/lib/raindrop.ts` reads the 48 newest links of the Raindrop.io collection "Interesting" (`RAINDROP_TOKEN`); subcollections and the private `note` field are never published. The two `library/index.astro` pages are not prerendered, so ISR refreshes the links every 6 hours. If Raindrop.io fails they answer 503 on purpose: Vercel then keeps the previous copy and retries.
+- **Saved links** — `src/lib/raindrop.ts` reads the 48 newest links of the Raindrop.io collection "Interesting" (`RAINDROP_TOKEN`); subcollections and the private `note` field are never published (`getReadingList`, with the notes, is only for `/terminal`). The two `library/index.astro` pages are not prerendered, so ISR refreshes the links every 6 hours. If Raindrop.io fails they answer 503 on purpose: Vercel then keeps the previous copy and retries.
 - **Inspirations** — `src/lib/github.ts` reads all the public GitHub stars of `ehystiv`, page by page (moved here from the home page), with the same ISR refresh and the same 503 on failure as the links. In 3D they are the low island in the middle of the aisle (`ISLAND` in `volumes.ts`, `data-side="center"`). Each `[data-shelf]` section sets `data-type` (`article` / `link` / `inspiration`), which picks the color: yellow, cyan, magenta. Both the list and the 3D view show them all.
 - **List first** — `LibraryPage.astro` renders a semantic list; `src/scripts/library/volumes.ts` reads the 3D volumes from that same DOM (`data-shelf`, `data-type`, `data-volume`, `data-meta`, `data-text`). An inline script sets `html[data-library]` (`3d` / `list` / `unsupported`) before paint: the list is shown without JS or WebGL 2, and by default under `prefers-reduced-motion`. The choice is stored in `localStorage['library-view']`. When the 3D view is missing for a technical reason (`html[data-library-issue]`: `webgl`, `privacy`, `error`), `#library-issue` says why.
 - **Search** — `search.ts`, one field (`#library-search`) for both views: every word must appear in the title, meta or text, ignoring case and accents. In the list it hides the other entries; in 3D it lists the matches in a panel (titles first) and picking one calls `select(index)`, like the arrows. Its `keydown` events stop at the form, because the engine listens for WASD on the window. Hidden without JS.
@@ -82,18 +82,30 @@ The tech stack of the About section lives in `src/data/skills.ts` (`SkillGroup[]
 - **Deep links** — `/library#blog-{slug}`, `/library#link-{id}` and `/library#star-{id}` open in front of that volume.
 - `BaseLayout` has a `bare` prop (no header/footer) used here; `MotionToggle.astro` is shared with `Header.astro`.
 
+### Private terminal
+
+`/terminal` (`TerminalPage.astro`) is a private dashboard for the site owner. The page is not linked anywhere on the site.
+
+- **Login** — `src/lib/auth.ts` + `src/pages/api/auth/`: GitHub OAuth with PKCE, no scopes, one allowed account (`OWNER_ID`). No database: the session is an HMAC-signed `HttpOnly` cookie, valid 30 days, signed with `GITHUB_OAUTH_CLIENT_SECRET` (a new secret ends every session). Without the two OAuth variables the page says that login is not configured.
+- **Never cached** — private routes and `/api/*` are in `isr.exclude` in `astro.config.mjs`. A private route missing there would be cached by ISR and served to everyone. Check the session (`isOwner`) in each page before rendering private data.
+- **The repository is public**: private data must come from an external service at request time, never from a file here.
+- **Panels** — `Terminal.astro`: Projects (open PRs, issues and latest commits, `src/lib/github.ts`), Books (`src/data/books.ts`), To read (Raindrop.io with private notes, `getReadingList`). A source that fails shows an error in its own list.
+- The menu style is shared with `ProjectsMenu.astro`: `src/styles/registry.css` and `src/scripts/registry.ts`.
+
 ### Analytics
 
 `<Analytics />` (`@vercel/analytics/astro`) and `<SpeedInsights />` (`@vercel/speed-insights/astro`) in `BaseLayout.astro`, rendered only when `!import.meta.env.DEV`.
 
 ### Environment variables
 
-| Variable              | Required | Purpose                                             |
-| --------------------- | -------- | --------------------------------------------------- |
-| `API_TOKEN`           | Yes      | api-ninjas.com key for the joke                     |
-| `GITHUB_TOKEN`        | No       | raises GitHub API rate limit for the stars          |
-| `RAINDROP_TOKEN`      | No       | Raindrop.io test token for the links of /library    |
-| `PUBLIC_BLOG_ENABLED` | No       | set to `true` to show the blog section on /personal |
+| Variable                     | Required | Purpose                                             |
+| ---------------------------- | -------- | --------------------------------------------------- |
+| `API_TOKEN`                  | Yes      | api-ninjas.com key for the joke                     |
+| `GITHUB_TOKEN`               | No       | raises GitHub API rate limit for the stars          |
+| `RAINDROP_TOKEN`             | No       | Raindrop.io test token for the links of /library    |
+| `GITHUB_OAUTH_CLIENT_ID`     | No       | OAuth app for the login of /terminal                |
+| `GITHUB_OAUTH_CLIENT_SECRET` | No       | secret of that app; it also signs the sessions      |
+| `PUBLIC_BLOG_ENABLED`        | No       | set to `true` to show the blog section on /personal |
 
 ## Accessibility
 

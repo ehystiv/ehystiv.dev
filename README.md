@@ -32,12 +32,26 @@ The build output is generated for Vercel (`.vercel/output/`) via `@astrojs/verce
 
 They appear in the 3D library at `/library`, linked from the menu. Search engines are told not to index it.
 
+## Private terminal
+
+`/terminal` is a private dashboard, open only to the GitHub account whose id is `OWNER_ID` in `src/lib/auth.ts`. To enable the login:
+
+1. Create an [OAuth app on GitHub](https://github.com/settings/applications/new) with callback URL `https://ehystiv.dev/api/auth/callback`.
+2. Set `GITHUB_OAUTH_CLIENT_ID` and `GITHUB_OAUTH_CLIENT_SECRET` on Vercel, for Production only.
+3. Deploy again.
+
+For local development use a second OAuth app, with callback URL `http://localhost:4321/api/auth/callback`.
+
+This repository is public: never put private data in it, not even for the terminal.
+
 ## Environment variables
 
 Copy `.env.example` (or create `.env`) with:
 
-| Variable         | Required | Purpose                                    |
-| ---------------- | -------- | ------------------------------------------ |
-| `API_TOKEN`      | Yes      | api-ninjas.com key for the joke of the day |
-| `GITHUB_TOKEN`   | No       | raises GitHub API rate limit for stars     |
-| `RAINDROP_TOKEN` | No       | Raindrop.io test token for the saved links |
+| Variable                     | Required | Purpose                                        |
+| ---------------------------- | -------- | ---------------------------------------------- |
+| `API_TOKEN`                  | Yes      | api-ninjas.com key for the joke of the day     |
+| `GITHUB_TOKEN`               | No       | raises GitHub API rate limit for stars         |
+| `RAINDROP_TOKEN`             | No       | Raindrop.io test token for the saved links     |
+| `GITHUB_OAUTH_CLIENT_ID`     | No       | OAuth app for the login of /terminal           |
+| `GITHUB_OAUTH_CLIENT_SECRET` | No       | secret of that app; it also signs the sessions |

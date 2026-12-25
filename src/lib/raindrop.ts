@@ -11,8 +11,13 @@ export interface SavedLink {
 	title: string;
 	url: string;
 	date: Date;
-	/** Description of the page. The private `note` of the raindrop is never read. */
+	/** Description of the page. The private `note` is only in `ReadingLink`. */
 	excerpt: string;
+}
+
+/** Saved link with its private note: only for the pages behind the login. */
+export interface ReadingLink extends SavedLink {
+	note: string;
 }
 
 interface RaindropCollection {
@@ -26,6 +31,7 @@ interface Raindrop {
 	link: string;
 	created: string;
 	excerpt?: string;
+	note?: string;
 }
 
 const getItems = async <T>(path: string, token: string): Promise<T[]> => {
@@ -51,7 +57,26 @@ const findCollection = async (token: string) => {
 	throw new Error(`collection "${COLLECTION}" not found`);
 };
 
-/** Saved links, newest first; null when Raindrop.io can't be read. */
+const getRaindrops = async (token: string, limit: number): Promise<Raindrop[]> => {
+	const id = await findCollection(token);
+	const raindrops = await getItems<Raindrop>(
+		`/raindrops/${id}?sort=-created&perpage=${limit}`,
+		token
+	);
+	return raindrops.filter(
+		({ link }) => URL.canParse(link) && /^https?:$/.test(new URL(link).protocol)
+	);
+};
+
+const toLink = (raindrop: Raindrop): SavedLink => ({
+	id: raindrop._id,
+	title: raindrop.title || raindrop.link,
+	url: raindrop.link,
+	date: new Date(raindrop.created),
+	excerpt: raindrop.excerpt ?? ''
+});
+
+/** Links for the public pages, newest first; null when Raindrop.io can't be read. */
 export const getLinks = async (): Promise<SavedLink[] | null> => {
 	const token = import.meta.env.RAINDROP_TOKEN as string | undefined;
 	if (!token) {
@@ -59,22 +84,24 @@ export const getLinks = async (): Promise<SavedLink[] | null> => {
 		return [];
 	}
 	try {
-		const id = await findCollection(token);
-		const raindrops = await getItems<Raindrop>(
-			`/raindrops/${id}?sort=-created&perpage=${MAX_LINKS}`,
-			token
-		);
-		return raindrops
-			.filter(({ link }) => URL.canParse(link) && /^https?:$/.test(new URL(link).protocol))
-			.map((raindrop) => ({
-				id: raindrop._id,
-				title: raindrop.title || raindrop.link,
-				url: raindrop.link,
-				date: new Date(raindrop.created),
-				excerpt: raindrop.excerpt ?? ''
-			}));
+		return (await getRaindrops(token, MAX_LINKS)).map(toLink);
 	} catch (error) {
 		console.error('Error fetching Raindrop.io links:', error);
+		return null;
+	}
+};
+
+/** Newest links with their private notes; null when Raindrop.io can't be read. */
+export const getReadingList = async (limit: number): Promise<ReadingLink[] | null> => {
+	const token = import.meta.env.RAINDROP_TOKEN as string | undefined;
+	if (!token) return null;
+	try {
+		return (await getRaindrops(token, limit)).map((raindrop) => ({
+			...toLink(raindrop),
+			note: raindrop.note ?? ''
+		}));
+	} catch (error) {
+		console.error('Error fetching the Raindrop.io reading list:', error);
 		return null;
 	}
 };

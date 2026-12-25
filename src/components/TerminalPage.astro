@@ -1,0 +1,66 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Terminal from './Terminal.astro';
+import { translations, type Locale } from '../i18n/translations';
+import { loginConfigured } from '../lib/auth';
+
+interface Props {
+	/** Result of the session check: without it only the login is rendered */
+	owner: boolean;
+}
+
+const { owner } = Astro.props;
+const locale = (Astro.currentLocale ?? 'it') as Locale;
+const t = translations[locale].terminal;
+
+const errorCode = loginConfigured ? Astro.url.searchParams.get('error') : 'unconfigured';
+const error =
+	errorCode === 'denied' || errorCode === 'failed' || errorCode === 'unconfigured'
+		? t.errors[errorCode]
+		: null;
+---
+
+<BaseLayout locale={locale} title={t.meta_title} description={t.meta_description} noindex>
+	<section class="mx-auto max-w-7xl px-6 py-16 md:py-20">
+		<div class="mb-10 flex flex-wrap items-end justify-between gap-6">
+			<div>
+				<p class="hud-label hud-prefix mb-2" data-scramble>
+					{owner ? t.personal : t.restricted}
+				</p>
+				<h1 class="text-4xl font-black md:text-6xl">
+					<span class="glitch neon-text" data-text={t.title}>
+						{t.title}
+					</span>
+				</h1>
+			</div>
+			{owner && (
+				<form method="post" action={`/api/auth/logout?lang=${locale}`}>
+					<button type="submit" class="btn-cyber">
+						{t.logout}
+					</button>
+				</form>
+			)}
+		</div>
+
+		{owner ? (
+			<Terminal locale={locale} />
+		) : (
+			<div class="cyber-panel max-w-xl p-8">
+				<h2 class="sr-only">{t.restricted}</h2>
+				{error && (
+					<p role="alert" class="mb-6 font-mono text-sm text-[var(--color-accent-hot)]">
+						{error}
+					</p>
+				)}
+				{loginConfigured && (
+					<a
+						href={`/api/auth/login?lang=${locale}`}
+						class="btn-cyber btn-cyber-filled no-underline"
+					>
+						{t.login} <span aria-hidden="true">→</span>
+					</a>
+				)}
+			</div>
+		)}
+	</section>
+</BaseLayout>
