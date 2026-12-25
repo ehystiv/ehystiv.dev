@@ -70,6 +70,7 @@ export const translations = {
 			library: 'Library',
 			about: 'About',
 			personal: 'Personal',
+			terminal: 'Terminale',
 			github: 'GitHub'
 		},
 		library: {
@@ -350,6 +351,7 @@ export const translations = {
 			library: 'Library',
 			about: 'About',
 			personal: 'Personal',
+			terminal: 'Terminal',
 			github: 'GitHub'
 		},
 		library: {
