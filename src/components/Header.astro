@@ -58,7 +58,7 @@ const navLinks = [
 		</a>
 
 		<!-- Desktop Navigation -->
-		<nav class="hidden items-center gap-6 md:flex">
+		<nav class="hidden items-center gap-3 whitespace-nowrap md:flex lg:gap-6">
 			{navLinks.map((link) => (
 				<a
 					href={link.href}
@@ -71,7 +71,7 @@ const navLinks = [
 				href="https://github.com/ehystiv"
 				target="_blank"
 				rel="noopener noreferrer"
-				class="btn-cyber inline-block text-xs no-underline"
+				class="btn-cyber inline-block text-xs no-underline max-lg:px-3"
 			>
 				{t.nav.github} <span aria-hidden="true">→</span>
 				<span class="sr-only">{t.a11y.new_tab}</span>
