@@ -1,0 +1,9 @@
+---
+// Private page, rendered at every visit: its path is excluded from ISR in astro.config.mjs
+import TerminalPage from '../../components/TerminalPage.astro';
+import { isOwner } from '../../lib/auth';
+
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+---
+
+<TerminalPage owner={isOwner(Astro.cookies)} />

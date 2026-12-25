@@ -1,0 +1,132 @@
+---
+// Private dashboard. Render it only after the session check: it holds the private Raindrop.io notes.
+import TerminalList, { type Row } from './TerminalList.astro';
+import { books, type Book } from '../data/books';
+import { translations, type Locale } from '../i18n/translations';
+import { getCommits, getOpen, type Activity } from '../lib/github';
+import { getReadingList } from '../lib/raindrop';
+import '../styles/registry.css';
+
+interface Props {
+	locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = translations[locale].terminal;
+
+const [pullRequests, issues, commits, links] = await Promise.all([
+	getOpen('pr', 10),
+	getOpen('issue', 10),
+	getCommits(8),
+	getReadingList(20)
+]);
+
+const timeZone = 'Europe/Rome';
+const language = locale === 'it' ? 'it-IT' : 'en-GB';
+const now = new Date();
+const time = now.toLocaleTimeString(language, { hour: '2-digit', minute: '2-digit', timeZone });
+const year = Number(now.toLocaleDateString('en', { year: 'numeric', timeZone }));
+const day = (date: Date) =>
+	date.toLocaleDateString(language, { day: 'numeric', month: 'short', year: 'numeric', timeZone });
+
+const activityRows = (items: Activity[] | null) =>
+	items?.map(({ title, url, repo, date }) => ({ title, url, meta: `${repo} · ${day(date)}` })) ??
+	null;
+const bookRows = (items: Book[]) => items.map(({ title, author }) => ({ title, meta: author }));
+
+const readThisYear = books.filter((book) => !book.reading && book.year === year);
+
+const panels: {
+	id: string;
+	label: string;
+	lists: { title: string; rows: Row[] | null; total?: number }[];
+}[] = [
+	{
+		id: 'projects',
+		label: t.projects,
+		lists: [
+			{
+				title: t.pull_requests,
+				rows: activityRows(pullRequests?.items ?? null),
+				total: pullRequests?.total
+			},
+			{ title: t.issues, rows: activityRows(issues?.items ?? null), total: issues?.total },
+			{ title: t.commits, rows: activityRows(commits) }
+		]
+	},
+	{
+		id: 'books',
+		label: t.books,
+		lists: [
+			{ title: t.reading, rows: bookRows(books.filter((book) => book.reading)) },
+			{
+				title: t.read_in.replace('{year}', String(year)),
+				rows: bookRows(readThisYear),
+				total: readThisYear.length
+			}
+		]
+	},
+	{
+		id: 'links',
+		label: t.links,
+		lists: [
+			{
+				title: t.latest_links,
+				rows:
+					links?.map(({ title, url, date, note }) => ({
+						title,
+						url,
+						meta: `${new URL(url).hostname.replace(/^www\./, '')} · ${day(date)}`,
+						note
+					})) ?? null
+			}
+		]
+	}
+];
+---
+
+<div class="registry" style={`--rows: ${panels.length + 1}`} data-registry>
+	<script is:inline>
+		// Before paint, so the closed panels never flash. Without JS they all stay visible.
+		document.currentScript.parentElement.dataset.enhanced = '';
+	</script>
+	<div class="registry-group">
+		<p class="registry-category">{t.updated.replace('{time}', time)}</p>
+		{panels.map(({ id, label, lists }, i) => (
+			<>
+				<h2 class="registry-heading">
+					<button
+						type="button"
+						class="registry-entry"
+						aria-expanded={i === 0 ? 'true' : 'false'}
+						aria-controls={`terminal-${id}`}
+					>
+						<span class="registry-name">{label}</span>
+						<svg
+							class="registry-arrow"
+							viewBox="0 0 10 10"
+							width="10"
+							height="10"
+							aria-hidden="true"
+						>
+							<path fill="currentColor" d="M1 0l9 5-9 5z" />
+						</svg>
+					</button>
+				</h2>
+				<div
+					id={`terminal-${id}`}
+					class="registry-panel cyber-panel space-y-8 px-5 py-6 md:p-8"
+					data-open={i === 0 ? '' : undefined}
+				>
+					{lists.map((list) => (
+						<TerminalList locale={locale} {...list} />
+					))}
+				</div>
+			</>
+		))}
+	</div>
+</div>
+
+<script>
+	import '../scripts/registry';
+</script>
