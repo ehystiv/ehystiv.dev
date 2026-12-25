@@ -1,5 +1,6 @@
 ---
 import { translations, type Locale } from '../i18n/translations';
+import { terminalPath } from '../lib/auth';
 
 interface Props {
 	locale: Locale;
@@ -81,6 +82,14 @@ const socials = [
 							class="text-sm text-[var(--color-muted)] hover:text-[var(--color-accent-alt)]"
 						>
 							<span aria-hidden="true">→</span> {t.about.cta_contact}
+						</a>
+					</li>
+					<li>
+						<a
+							href={terminalPath(locale)}
+							class="text-sm text-[var(--color-muted)] hover:text-[var(--color-accent-alt)]"
+						>
+							<span aria-hidden="true">→</span> {t.nav.terminal}
 						</a>
 					</li>
 				</ul>

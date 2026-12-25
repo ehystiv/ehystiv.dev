@@ -84,7 +84,7 @@ The tech stack of the About section lives in `src/data/skills.ts` (`SkillGroup[]
 
 ### Private terminal
 
-`/terminal` (`TerminalPage.astro`) is a private dashboard for the site owner. The page is not linked anywhere on the site.
+`/terminal` (`TerminalPage.astro`) is a private dashboard for the site owner. It is linked only from the footer.
 
 - **Login** — `src/lib/auth.ts` + `src/pages/api/auth/`: GitHub OAuth with PKCE, no scopes, one allowed account (`OWNER_ID`). No database: the session is an HMAC-signed `HttpOnly` cookie, valid 30 days, signed with `GITHUB_OAUTH_CLIENT_SECRET` (a new secret ends every session). Without the two OAuth variables the page says that login is not configured.
 - **Never cached** — private routes and `/api/*` are in `isr.exclude` in `astro.config.mjs`. A private route missing there would be cached by ISR and served to everyone. Check the session (`isOwner`) in each page before rendering private data.
