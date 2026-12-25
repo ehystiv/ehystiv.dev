@@ -46,7 +46,7 @@ For local development use a second OAuth app, with callback URL `http://localhos
 
 ### Article editor
 
-`/terminal/editor` writes the articles from the browser. Every save is a commit on `main`, so it starts a deploy. Drafts stay off the site but are visible in this repository. To enable it:
+`/terminal/editor` writes the articles from the browser. Every save is a commit on `main`, so it starts a deploy. Drafts stay off the site but are visible in this repository. Images go to `public/blog/`, in the same commit as the article. To enable it:
 
 1. Create a [fine-grained token](https://github.com/settings/personal-access-tokens/new) for this repository only, with the "Contents" permission set to "Read and write".
 2. Set it on Vercel as `GITHUB_EDITOR_TOKEN`, for Production only.

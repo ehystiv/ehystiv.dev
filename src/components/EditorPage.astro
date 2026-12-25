@@ -36,6 +36,9 @@ const published = article ? !article.data.draft : false;
 const heading = article ? e.edit_title : e.new_title;
 const messages = {
 	saving: e.saving,
+	uploading: e.uploading,
+	uploaded: e.uploaded,
+	image_alt: e.image_alt,
 	draft: e.saved_draft,
 	published: e.saved_published,
 	errors: e.errors
@@ -126,10 +129,24 @@ const messages = {
 				</div>
 
 				<div class="mt-8 grid gap-5 lg:grid-cols-2">
-					<label class="min-w-0">
-						<span>{e.body}</span>
-						<textarea name="body" rows="24" set:text={article?.body ?? ''}></textarea>
-					</label>
+					<div class="min-w-0">
+						<label>
+							<span>{e.body}</span>
+							<textarea name="body" rows="24" set:text={article?.body ?? ''}></textarea>
+						</label>
+						<label class="mt-5">
+							<span>{e.image}</span>
+							<input
+								type="file"
+								id="editor-image"
+								accept="image/jpeg,image/png,image/webp"
+								aria-describedby="image-hint"
+							/>
+						</label>
+						<small id="image-hint" class="text-xs text-[var(--color-muted)]">
+							{e.image_hint}
+						</small>
+					</div>
 					<div class="flex min-w-0 flex-col">
 						<h2 class="editor-label">{e.preview}</h2>
 						<div

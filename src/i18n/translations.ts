@@ -185,6 +185,12 @@ export const translations = {
 				slug_hint:
 					'Solo lettere minuscole, numeri e trattini. Dopo il primo salvataggio non cambia.',
 				body: 'Testo in Markdown',
+				image: 'Aggiungi immagine',
+				image_hint:
+					"JPEG, PNG o WebP. Va dove si trova il cursore, ridotta a 1920 pixel e senza dati sulla posizione. Entra nel repository quando salvi l'articolo.",
+				image_alt: "Descrizione dell'immagine",
+				uploading: 'Caricamento immagine in corso…',
+				uploaded: "Immagine inserita. Scrivi la descrizione, poi salva l'articolo.",
 				preview: 'Anteprima',
 				save_draft: 'Salva bozza',
 				publish: 'Pubblica',
@@ -198,6 +204,7 @@ export const translations = {
 					unauthorized: 'Sessione scaduta. Copia il testo, accedi di nuovo e riprova.',
 					unconfigured: "L'editor non è configurato: manca GITHUB_EDITOR_TOKEN.",
 					invalid: 'Campi non validi. Controlla titolo, descrizione, data e indirizzo.',
+					upload: 'Immagine non leggibile o troppo pesante. Usa un file JPEG, PNG o WebP.',
 					image:
 						'Le immagini con percorso relativo bloccano il deploy. Usa un percorso che inizia con /.',
 					conflict:
@@ -452,6 +459,12 @@ export const translations = {
 				slug: 'Page address',
 				slug_hint: 'Lowercase letters, numbers and hyphens only. Fixed after the first save.',
 				body: 'Markdown text',
+				image: 'Add an image',
+				image_hint:
+					'JPEG, PNG or WebP. It goes where the cursor is, reduced to 1920 pixels and without location data. It enters the repository when you save the article.',
+				image_alt: 'Image description',
+				uploading: 'Uploading the image…',
+				uploaded: 'Image added. Write its description, then save the article.',
 				preview: 'Preview',
 				save_draft: 'Save draft',
 				publish: 'Publish',
@@ -465,6 +478,7 @@ export const translations = {
 					unauthorized: 'Session expired. Copy the text, sign in again and retry.',
 					unconfigured: 'The editor is not configured: GITHUB_EDITOR_TOKEN is missing.',
 					invalid: 'Some fields are not valid. Check title, description, date and address.',
+					upload: 'Image not readable or too large. Use a JPEG, PNG or WebP file.',
 					image: 'Images with a relative path break the deploy. Use a path that starts with /.',
 					conflict:
 						'This article already exists or has changed on GitHub. Copy the text, reopen the article and retry.',
