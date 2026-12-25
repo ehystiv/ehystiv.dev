@@ -1,5 +1,6 @@
 // Editor of the articles (EditorPage.astro): live preview, page address from the title, saving
 import { marked } from 'marked';
+import { askConfirm } from './confirm';
 import { resizeImage } from './resize-image';
 
 const form = document.querySelector<HTMLFormElement>('#editor');
@@ -16,7 +17,6 @@ if (form) {
 	const messages = JSON.parse(form.dataset.messages!) as {
 		saving: string;
 		deleting: string;
-		delete_confirm: string;
 		uploading: string;
 		uploaded: string;
 		image_alt: string;
@@ -82,6 +82,19 @@ if (form) {
 		}
 	});
 
+	// Links of this page ask with our dialog
+	document.addEventListener('click', async (event) => {
+		const link = (event.target as Element).closest<HTMLAnchorElement>('a[href]');
+		const newTab = event.metaKey || event.ctrlKey || event.shiftKey || link?.target === '_blank';
+		const samePage = link?.getAttribute('href')?.startsWith('#');
+		if (!link || newTab || samePage || !unsaved || event.defaultPrevented) return;
+		event.preventDefault();
+		if (!(await askConfirm('confirm-leave'))) return;
+		unsaved = false;
+		location.assign(link.href);
+	});
+
+	// Closing or reloading the tab: here browsers only allow their own dialog
 	window.addEventListener('beforeunload', (event) => {
 		if (unsaved || busy) event.preventDefault();
 	});
@@ -156,8 +169,7 @@ if (form) {
 
 	const remove = document.querySelector<HTMLButtonElement>('#editor-delete')!;
 	remove.addEventListener('click', async () => {
-		const question = messages.delete_confirm.replace('{lang}', lang.value.toUpperCase());
-		if (busy || !window.confirm(question)) return;
+		if (busy || !(await askConfirm('confirm-delete', { lang: lang.value.toUpperCase() }))) return;
 		const data = new FormData();
 		data.set('lang', lang.value);
 		data.set('slug', slug.value);

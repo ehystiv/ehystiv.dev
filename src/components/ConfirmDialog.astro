@@ -1,0 +1,225 @@
+---
+// Question with two answers, styled as a message on a handheld device. It replaces the browser's
+// confirm(): open it with askConfirm() from src/scripts/confirm.ts.
+import { translations, type Locale } from '../i18n/translations';
+
+interface Props {
+	locale: Locale;
+	id: string;
+	title: string;
+	/** Can hold placeholders such as {lang}, filled by askConfirm() */
+	text: string;
+	confirm: string;
+	cancel: string;
+}
+
+const { locale, id, title, text, confirm, cancel } = Astro.props;
+const t = translations[locale].dialog;
+---
+
+<dialog
+	id={id}
+	class="confirm"
+	role="alertdialog"
+	aria-labelledby={`${id}-title`}
+	aria-describedby={`${id}-text`}
+>
+	<form method="dialog" class="confirm-panel">
+		<p class="confirm-bar" aria-hidden="true">
+			<svg viewBox="0 0 16 12" width="16" height="12">
+				<path fill="currentColor" d="M0 9h3v3H0zM4.3 6h3v6h-3zM8.6 3h3v9h-3zM13 0h3v12h-3z" />
+			</svg>
+			<span>{t.incoming}</span>
+			<span data-confirm-time></span>
+		</p>
+		<h2 id={`${id}-title`} class="confirm-title">
+			{title}
+		</h2>
+		<p id={`${id}-text`} class="confirm-text" data-confirm-text={text}>
+			{text}
+		</p>
+		<div class="confirm-answers">
+			<button value="confirm" class="confirm-answer confirm-danger">
+				<span aria-hidden="true">&gt;</span>
+				{confirm}
+			</button>
+			<button value="cancel" class="confirm-answer" autofocus>
+				<span aria-hidden="true">&gt;</span>
+				{cancel}
+			</button>
+		</div>
+		<p class="confirm-keys" aria-hidden="true">
+			<span>
+				<kbd>↑↓</kbd> {t.select}
+			</span>
+			<span>
+				<kbd>ESC</kbd> {t.close}
+			</span>
+		</p>
+	</form>
+</dialog>
+
+<style>
+	.confirm {
+		--line: color-mix(in srgb, var(--color-accent-hot) 55%, transparent);
+		width: min(24rem, calc(100vw - 2rem));
+		max-width: none;
+		max-height: calc(100dvh - 2rem);
+		margin: auto;
+		overflow: auto;
+		color: var(--color-fg);
+		background: none;
+	}
+
+	.confirm::backdrop {
+		background-color: rgb(5 4 11 / 0.8);
+	}
+
+	.confirm[open] {
+		animation: confirm-in 0.3s steps(6);
+	}
+
+	/* Frame with two cut corners: the panel is the line, ::before the surface 1px inside it */
+	.confirm-panel {
+		--corner: 18px;
+		position: relative;
+		isolation: isolate;
+		padding: 0 1.25rem 1rem;
+		background-color: var(--color-accent-hot);
+		clip-path: polygon(
+			var(--corner) 0,
+			100% 0,
+			100% calc(100% - var(--corner)),
+			calc(100% - var(--corner)) 100%,
+			0 100%,
+			0 var(--corner)
+		);
+	}
+
+	.confirm-panel::before {
+		content: '';
+		position: absolute;
+		inset: 1px;
+		z-index: -1;
+		background:
+			linear-gradient(
+				color-mix(in srgb, var(--color-accent-hot) 16%, transparent),
+				transparent 45%
+			),
+			var(--color-surface);
+		clip-path: polygon(
+			calc(var(--corner) - 0.414px) 0,
+			100% 0,
+			100% calc(100% - var(--corner) + 0.414px),
+			calc(100% - var(--corner) + 0.414px) 100%,
+			0 100%,
+			0 calc(var(--corner) - 0.414px)
+		);
+	}
+
+	.confirm-bar {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		margin: 0 -1.25rem;
+		padding: 0.6rem 1.25rem 0.6rem 1.75rem;
+		border-bottom: 1px solid var(--line);
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
+		font-weight: 700;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		color: var(--color-accent-hot);
+	}
+
+	.confirm-bar [data-confirm-time] {
+		margin-left: auto;
+	}
+
+	.confirm-title {
+		margin-top: 1.1rem;
+		font-size: 1.125rem;
+		color: var(--color-accent-hot);
+	}
+
+	/* The message: a bubble with its tail on the left */
+	.confirm-text {
+		margin-top: 0.8rem;
+		padding: 0.8rem 1rem;
+		border-left: 3px solid var(--color-accent-hot);
+		background-color: color-mix(in srgb, var(--color-accent-hot) 14%, transparent);
+		clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%);
+	}
+
+	.confirm-answers {
+		margin-top: 1.25rem;
+		border-top: 1px solid var(--line);
+	}
+
+	.confirm-answer {
+		display: flex;
+		gap: 0.75rem;
+		width: 100%;
+		min-height: 3rem;
+		align-items: center;
+		padding: 0.5rem 0.875rem;
+		border-bottom: 1px solid var(--line);
+		font-family: var(--font-mono);
+		font-size: 0.9375rem;
+		font-weight: 700;
+		text-align: left;
+		color: var(--color-accent-alt);
+		cursor: pointer;
+	}
+
+	.confirm-danger {
+		color: var(--color-accent-hot);
+	}
+
+	/* The selected answer always has the focus (src/scripts/confirm.ts), so its fill marks it */
+	.confirm-answer:focus {
+		color: var(--color-bg);
+		background-color: var(--color-accent-alt);
+		outline: none;
+	}
+
+	.confirm-danger:focus {
+		background-color: var(--color-accent-hot);
+	}
+
+	/* Forced colors drop the fill */
+	@media (forced-colors: active) {
+		.confirm-answer:focus {
+			outline: 2px solid;
+			outline-offset: -4px;
+		}
+	}
+
+	.confirm-keys {
+		display: none;
+		gap: 1.25rem;
+		margin-top: 0.9rem;
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
+		color: var(--color-muted);
+	}
+
+	.confirm-keys kbd {
+		padding: 0.05rem 0.35rem;
+		border: 1px solid currentColor;
+		font-family: inherit;
+	}
+
+	@media (hover: hover) and (pointer: fine) {
+		.confirm-keys {
+			display: flex;
+		}
+	}
+
+	@keyframes confirm-in {
+		from {
+			opacity: 0;
+			transform: translateY(2rem) skewX(-3deg);
+		}
+	}
+</style>

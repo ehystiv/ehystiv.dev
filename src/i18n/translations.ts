@@ -142,6 +142,11 @@ export const translations = {
 				script: 'La vista 3D richiede JavaScript.'
 			}
 		},
+		dialog: {
+			incoming: 'Messaggio in arrivo',
+			select: 'Seleziona',
+			close: 'Annulla'
+		},
 		terminal: {
 			meta_title: 'Terminale | Stefano Bichicchi',
 			meta_description: 'Area riservata.',
@@ -200,6 +205,12 @@ export const translations = {
 				delete: 'Elimina articolo',
 				delete_confirm:
 					'Eliminare la versione {lang} di questo articolo e le immagini che nessun altro articolo usa?',
+				delete_yes: 'Elimina',
+				delete_no: 'Annulla',
+				leave: 'Modifiche non salvate',
+				leave_confirm: 'Se esci ora, perdi le modifiche a questo articolo.',
+				leave_yes: 'Esci senza salvare',
+				leave_no: 'Continua a scrivere',
 				deleting: 'Eliminazione in corso…',
 				saving: 'Salvataggio in corso…',
 				saved_draft: 'Bozza salvata nel repository.',
@@ -422,6 +433,11 @@ export const translations = {
 				script: 'The 3D view needs JavaScript.'
 			}
 		},
+		dialog: {
+			incoming: 'Incoming message',
+			select: 'Select',
+			close: 'Cancel'
+		},
 		terminal: {
 			meta_title: 'Terminal | Stefano Bichicchi',
 			meta_description: 'Restricted area.',
@@ -479,6 +495,12 @@ export const translations = {
 				delete: 'Delete article',
 				delete_confirm:
 					'Delete the {lang} version of this article and the images that no other article uses?',
+				delete_yes: 'Delete',
+				delete_no: 'Cancel',
+				leave: 'Unsaved changes',
+				leave_confirm: 'If you leave now, you lose the changes to this article.',
+				leave_yes: 'Leave without saving',
+				leave_no: 'Keep writing',
 				deleting: 'Deleting…',
 				saving: 'Saving…',
 				saved_draft: 'Draft saved in the repository.',
