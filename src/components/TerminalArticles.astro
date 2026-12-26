@@ -1,8 +1,9 @@
 ---
 // Articles in the repository, drafts included, with the links to the editor
 import { translations, type Locale } from '../i18n/translations';
-import { editorConfigured, editorPath, listArticles } from '../lib/editor';
+import { editorPath, listArticles } from '../lib/editor';
 import { formatDate } from '../lib/library';
+import { editorConfigured } from '../lib/repository';
 
 interface Props {
 	locale: Locale;

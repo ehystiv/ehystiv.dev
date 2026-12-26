@@ -1,8 +1,8 @@
 ---
 // Private dashboard. Render it only after the session check: it holds the private Raindrop.io notes.
 import TerminalArticles from './TerminalArticles.astro';
+import TerminalBooks from './TerminalBooks.astro';
 import TerminalList, { type Row } from './TerminalList.astro';
-import { books, type Book } from '../data/books';
 import { translations, type Locale } from '../i18n/translations';
 import { getCommits, getOpen, type Activity } from '../lib/github';
 import { getReadingList } from '../lib/raindrop';
@@ -26,16 +26,12 @@ const timeZone = 'Europe/Rome';
 const language = locale === 'it' ? 'it-IT' : 'en-GB';
 const now = new Date();
 const time = now.toLocaleTimeString(language, { hour: '2-digit', minute: '2-digit', timeZone });
-const year = Number(now.toLocaleDateString('en', { year: 'numeric', timeZone }));
 const day = (date: Date) =>
 	date.toLocaleDateString(language, { day: 'numeric', month: 'short', year: 'numeric', timeZone });
 
 const activityRows = (items: Activity[] | null) =>
 	items?.map(({ title, url, repo, date }) => ({ title, url, meta: `${repo} · ${day(date)}` })) ??
 	null;
-const bookRows = (items: Book[]) => items.map(({ title, author }) => ({ title, meta: author }));
-
-const readThisYear = books.filter((book) => !book.reading && book.year === year);
 
 const panels: {
 	id: string;
@@ -56,18 +52,7 @@ const panels: {
 		]
 	},
 	{ id: 'articles', label: t.articles, lists: [] },
-	{
-		id: 'books',
-		label: t.books,
-		lists: [
-			{ title: t.reading, rows: bookRows(books.filter((book) => book.reading)) },
-			{
-				title: t.read_in.replace('{year}', String(year)),
-				rows: bookRows(readThisYear),
-				total: readThisYear.length
-			}
-		]
-	},
+	{ id: 'books', label: t.books, lists: [] },
 	{
 		id: 'links',
 		label: t.links,
@@ -121,6 +106,7 @@ const panels: {
 					data-open={i === 0 ? '' : undefined}
 				>
 					{id === 'articles' && <TerminalArticles locale={locale} />}
+					{id === 'books' && <TerminalBooks locale={locale} />}
 					{lists.map((list) => (
 						<TerminalList locale={locale} {...list} />
 					))}

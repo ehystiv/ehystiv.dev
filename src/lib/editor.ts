@@ -1,33 +1,29 @@
 // Articles read from and written to the repository through the GitHub API, for the editor of
 // /terminal. Call these functions only after the session check (isOwner).
-import { createHash } from 'node:crypto';
 import { dump, load } from 'js-yaml';
 import { Marked } from 'marked';
 import type { z } from 'astro/zod';
 import type { Locale } from '../i18n/translations';
 import { articleSchema } from './article';
+import {
+	blobSha,
+	BRANCH,
+	commit,
+	editorConfigured,
+	getHead,
+	GitHubError,
+	readFile,
+	request,
+	send,
+	toError,
+	type EditorError,
+	type TreeEntry
+} from './repository';
 
-const API = 'https://api.github.com/repos/ehystiv/ehystiv.dev';
 const FOLDER = 'src/content/blog';
-const BRANCH = 'main';
 /** Public address of the images: files of `public/`, already resized by the browser */
 const IMAGE_PATH = /^\/blog\/[a-z0-9-]+\.(jpg|png|webp)$/;
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
-
-/** Fine-grained token with write access to the contents of this repository only. */
-const token = import.meta.env.GITHUB_EDITOR_TOKEN as string | undefined;
-
-export const editorConfigured = Boolean(token);
-
-export type EditorError =
-	| 'unauthorized'
-	| 'unconfigured'
-	| 'invalid'
-	| 'image'
-	| 'upload'
-	| 'conflict'
-	| 'forbidden'
-	| 'failed';
 
 export type ArticleData = z.infer<typeof articleSchema>;
 
@@ -44,18 +40,6 @@ export const isSlug = (slug: string) => SLUG.test(slug);
 
 export const editorPath = (locale: Locale, article?: { lang: Locale; slug: string }) =>
 	`${locale === 'it' ? '' : '/en'}/terminal/editor${article ? `?${new URLSearchParams({ lang: article.lang, slug: article.slug })}` : ''}`;
-
-const request = (path: string, init: RequestInit = {}) =>
-	fetch(`${API}/${path}`, {
-		...init,
-		headers: {
-			'User-Agent': 'ehystiv.dev',
-			'X-GitHub-Api-Version': '2022-11-28',
-			Accept: 'application/vnd.github+json',
-			Authorization: `Bearer ${token}`
-		},
-		signal: AbortSignal.timeout(8000)
-	});
 
 const parse = (source: string) => {
 	const match = /^---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/.exec(source);
@@ -126,29 +110,6 @@ const hasRelativeImage = (body: string) => {
 	return found;
 };
 
-class GitHubError extends Error {
-	constructor(
-		readonly status: number,
-		message: string
-	) {
-		super(`${status} ${message}`);
-	}
-}
-
-const send = async <T>(path: string, body?: object, method = body ? 'POST' : 'GET') => {
-	const response = await request(path, { method, ...(body && { body: JSON.stringify(body) }) });
-	if (!response.ok) throw new GitHubError(response.status, `${path}: ${await response.text()}`);
-	return (await response.json()) as T;
-};
-
-const toError = (error: unknown): EditorError => {
-	console.error('Error writing to GitHub:', error);
-	// GitHub also answers 404 when the token can't see or write the repository
-	return error instanceof GitHubError && [401, 403, 404].includes(error.status)
-		? 'forbidden'
-		: 'failed';
-};
-
 /** Looks at the content: the declared type of an upload can't be trusted. */
 const imageExtension = (bytes: Buffer) => {
 	if (bytes.subarray(0, 3).equals(Buffer.from([0xff, 0xd8, 0xff]))) return 'jpg';
@@ -163,7 +124,7 @@ const imageExtension = (bytes: Buffer) => {
 export const uploadImage = async (
 	form: FormData
 ): Promise<{ path: string; sha: string } | { error: EditorError }> => {
-	if (!token) return { error: 'unconfigured' };
+	if (!editorConfigured) return { error: 'unconfigured' };
 	const file = form.get('image');
 	if (!(file instanceof File)) return { error: 'upload' };
 	const bytes = Buffer.from(await file.arrayBuffer());
@@ -191,39 +152,6 @@ const usedImages = (json: string, body: string): TreeEntry[] => {
 			({ path, sha }) => IMAGE_PATH.test(path) && /^[0-9a-f]{40}$/.test(sha) && body.includes(path)
 		)
 		.map(({ path, sha }) => ({ path: `public${path}`, mode: '100644', type: 'blob', sha }));
-};
-
-/** Entry of a Git tree: `content` or `sha` writes the file, a null `sha` deletes it. */
-interface TreeEntry {
-	path: string;
-	mode: string;
-	type: string;
-	content?: string;
-	sha?: string | null;
-}
-
-const getHead = async () =>
-	(await send<{ object: { sha: string } }>(`git/ref/heads/${BRANCH}`)).object.sha;
-
-const readFile = async (path: string, ref: string) => {
-	const response = await request(`contents/${path}?ref=${ref}`);
-	if (response.status === 404) return null;
-	if (!response.ok) throw new GitHubError(response.status, path);
-	const { content, sha } = (await response.json()) as { content: string; sha: string };
-	return { sha, source: Buffer.from(content, 'base64').toString('utf8') };
-};
-
-/** Commits the changes on top of `head`, which starts a deploy. */
-const commit = async (head: string, message: string, entries: TreeEntry[]) => {
-	const { tree: base } = await send<{ tree: { sha: string } }>(`git/commits/${head}`);
-	const tree = await send<{ sha: string }>('git/trees', { base_tree: base.sha, tree: entries });
-	const { sha } = await send<{ sha: string }>('git/commits', {
-		message,
-		tree: tree.sha,
-		parents: [head]
-	});
-	// Without `force` GitHub refuses it if the branch has moved in the meantime
-	await send(`git/refs/heads/${BRANCH}`, { sha }, 'PATCH');
 };
 
 const imagesIn = (source: string) =>
@@ -260,7 +188,7 @@ const unusedImages = async (
 export const saveArticle = async (
 	form: FormData
 ): Promise<{ sha: string } | { error: EditorError }> => {
-	if (!token) return { error: 'unconfigured' };
+	if (!editorConfigured) return { error: 'unconfigured' };
 
 	const text = (name: string) => String(form.get(name) ?? '').trim();
 	const lang = text('lang');
@@ -307,9 +235,7 @@ export const saveArticle = async (
 			]
 		);
 
-		// Same id that Git gives to the file
-		const size = Buffer.byteLength(source);
-		return { sha: createHash('sha1').update(`blob ${size}\0${source}`).digest('hex') };
+		return { sha: blobSha(source) };
 	} catch (error) {
 		return { error: toError(error) };
 	}
@@ -319,7 +245,7 @@ export const saveArticle = async (
 export const deleteArticle = async (
 	form: FormData
 ): Promise<{ deleted: true } | { error: EditorError }> => {
-	if (!token) return { error: 'unconfigured' };
+	if (!editorConfigured) return { error: 'unconfigured' };
 	const lang = form.get('lang');
 	const slug = String(form.get('slug'));
 	if ((lang !== 'it' && lang !== 'en') || !isSlug(slug)) return { error: 'invalid' };

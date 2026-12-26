@@ -2,6 +2,7 @@
 import vercel from '@astrojs/vercel';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
+import { coverHosts } from './src/data/cover-hosts.mjs';
 
 export default defineConfig({
 	site: 'https://ehystiv.dev',
@@ -21,17 +22,7 @@ export default defineConfig({
 		}
 	},
 	image: {
-		// Book covers (src/components/BooksSection.astro): coverUrl hosts from the book
-		// tracker export or added by hand (www.ibs.it), plus Open Library (which redirects
-		// to archive.org)
-		remotePatterns: [
-			{ protocol: 'https', hostname: 'books.google.com' },
-			{ protocol: 'https', hostname: 'i.gr-assets.com' },
-			{ protocol: 'https', hostname: 'images.isbndb.com' },
-			{ protocol: 'https', hostname: 'www.ibs.it' },
-			{ protocol: 'https', hostname: 'covers.openlibrary.org' },
-			{ protocol: 'https', hostname: '**.archive.org' }
-		]
+		remotePatterns: coverHosts.map((hostname) => ({ protocol: 'https', hostname }))
 	},
 	redirects: {
 		'/it': '/'
