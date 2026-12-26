@@ -1,0 +1,243 @@
+---
+// Books in the repository, to add, change and delete them. The lists are drawn by
+// src/scripts/book-editor.ts, which also draws them again after each change.
+import ConfirmDialog from './ConfirmDialog.astro';
+import TerminalList from './TerminalList.astro';
+import { books, type Book } from '../data/books';
+import { coverHosts } from '../data/cover-hosts.mjs';
+import { translations, type Locale } from '../i18n/translations';
+import { currentYear, readBooks } from '../lib/books';
+import { editorConfigured } from '../lib/repository';
+import '../styles/fields.css';
+
+interface Props {
+	locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = translations[locale].terminal;
+const b = t.book_editor;
+
+const list = editorConfigured ? await readBooks() : null;
+const year = currentYear();
+
+const rows = (items: Book[]) => items.map(({ title, author }) => ({ title, meta: author }));
+const readThisYear = books.filter((book) => !book.reading && book.year === year);
+const { status, errors, undated, all } = b;
+// Without the one where Open Library redirects
+const hosts = coverHosts.filter((host) => !host.startsWith('*')).join(', ');
+---
+
+{list ? (
+	<div
+		id="books-editor"
+		class="space-y-8"
+		data-list={JSON.stringify(list)}
+		data-messages={JSON.stringify({ ...status, errors, undated, all, empty: t.empty })}
+		data-year={year}
+	>
+		<noscript>
+			<p class="text-[var(--color-accent-hot)]">{b.no_js}</p>
+		</noscript>
+		<div>
+			<button type="button" class="btn-cyber btn-cyber-filled" data-add>
+				{b.add}
+			</button>
+			<p class="mt-3 text-sm text-[var(--color-muted)]">{b.public_note}</p>
+			<p class="book-status mt-2 font-mono text-sm" role="status" tabindex="-1" data-status />
+		</div>
+
+		<section>
+			<h3 class="mb-2 flex items-center gap-3 font-mono text-sm font-bold text-[var(--color-accent-alt)]">
+				{t.reading}
+				<span class="tag" data-count="reading" />
+			</h3>
+			<ul role="list" data-books="reading"></ul>
+		</section>
+
+		<section>
+			<h3 class="mb-3 flex items-center gap-3 font-mono text-sm font-bold text-[var(--color-accent-alt)]">
+				{b.read}
+				<span class="tag" role="status" data-count="read" />
+			</h3>
+			<div class="fields mb-4 grid gap-4 sm:grid-cols-[1fr_12rem]">
+				<label>
+					<span>{b.search}</span>
+					<input type="search" autocomplete="off" data-search />
+				</label>
+				<label>
+					<span>{b.year}</span>
+					<select data-year-filter />
+				</label>
+			</div>
+			<ul role="list" data-books="read"></ul>
+		</section>
+
+		<template data-row>
+			<li class="border-t border-[var(--color-border)] py-3">
+				<p class="font-semibold [overflow-wrap:anywhere]" data-title></p>
+				<p
+					class="font-mono text-xs [overflow-wrap:anywhere] text-[var(--color-muted)]"
+					data-meta
+				></p>
+				<div class="mt-1 flex flex-wrap gap-x-6 font-mono text-sm">
+					<button type="button" class="book-action" data-action="finish">
+						{b.finish}
+						<span class="sr-only" data-name></span>
+					</button>
+					<button type="button" class="book-action" data-action="edit">
+						{b.edit}
+						<span class="sr-only" data-name></span>
+					</button>
+					<button type="button" class="book-action book-delete" data-action="delete">
+						{b.delete}
+						<span class="sr-only" data-name></span>
+					</button>
+				</div>
+			</li>
+		</template>
+
+		<dialog class="book-dialog" aria-labelledby="book-dialog-title" data-dialog>
+			<form class="fields space-y-4 p-5 md:p-7" data-form>
+				<h2
+					id="book-dialog-title"
+					class="neon-text text-xl font-black"
+					data-add-title={b.add_title}
+					data-edit-title={b.edit_title}
+				></h2>
+				<input type="hidden" name="index" />
+				<label>
+					<span>{b.title}</span>
+					<input name="title" required autocomplete="off" />
+				</label>
+				<label>
+					<span>{b.author}</span>
+					<input name="author" autocomplete="off" aria-describedby="book-author-hint" />
+					<small id="book-author-hint" class="text-xs text-[var(--color-muted)]">
+						{b.author_hint}
+					</small>
+				</label>
+				<div class="grid gap-4 sm:grid-cols-2">
+					<label>
+						<span>{b.state}</span>
+						<select name="status">
+							<option value="reading">{b.state_reading}</option>
+							<option value="read">{b.state_read}</option>
+						</select>
+					</label>
+					<label data-year-field>
+						<span>{b.year_read}</span>
+						<input
+							type="number"
+							name="year"
+							min="1900"
+							max={year}
+							inputmode="numeric"
+							aria-describedby="book-year-hint"
+						/>
+						<small id="book-year-hint" class="text-xs text-[var(--color-muted)]">
+							{b.year_hint}
+						</small>
+					</label>
+				</div>
+				<label>
+					<span>ISBN</span>
+					<input
+						name="isbn"
+						autocomplete="off"
+						spellcheck="false"
+						aria-describedby="book-isbn-hint"
+					/>
+					<small id="book-isbn-hint" class="text-xs text-[var(--color-muted)]">
+						{b.isbn_hint}
+					</small>
+				</label>
+				<label>
+					<span>{b.cover}</span>
+					<input type="url" name="coverUrl" autocomplete="off" aria-describedby="book-cover-hint" />
+					<small id="book-cover-hint" class="text-xs text-[var(--color-muted)]">
+						{b.cover_hint.replace('{hosts}', hosts)}
+					</small>
+				</label>
+				<div class="flex flex-wrap gap-4 pt-2">
+					<button type="submit" class="btn-cyber btn-cyber-filled">
+						{b.save}
+					</button>
+					<button type="button" class="btn-cyber" data-close>
+						{b.cancel}
+					</button>
+				</div>
+				<p class="book-status font-mono text-sm" role="status" data-dialog-status></p>
+			</form>
+		</dialog>
+	</div>
+) : (
+	<>
+		<p class="text-[var(--color-muted)]">{editorConfigured ? t.error : errors.unconfigured}</p>
+		<TerminalList
+			locale={locale}
+			title={t.reading}
+			rows={rows(books.filter((book) => book.reading))}
+		/>
+		<TerminalList
+			locale={locale}
+			title={t.read_in.replace('{year}', String(year))}
+			rows={rows(readThisYear)}
+			total={readThisYear.length}
+		/>
+	</>
+)}
+
+<ConfirmDialog
+	locale={locale}
+	id="confirm-delete-book"
+	title={b.delete_title}
+	text={b.delete_confirm}
+	confirm={b.delete}
+	cancel={b.cancel}
+/>
+
+<!-- Global: the rows are drawn by the script -->
+<style is:global>
+	.book-action {
+		min-height: 2.75rem;
+		color: var(--color-accent-alt);
+		cursor: pointer;
+	}
+
+	.book-action:hover {
+		text-decoration: underline;
+		text-underline-offset: 4px;
+	}
+
+	.book-delete {
+		color: var(--color-accent-hot);
+	}
+
+	.book-status:empty {
+		display: none;
+	}
+
+	.book-status[data-error] {
+		color: var(--color-accent-hot);
+	}
+
+	.book-dialog {
+		width: min(36rem, calc(100vw - 2rem));
+		max-width: none;
+		max-height: calc(100dvh - 2rem);
+		margin: auto;
+		overflow: auto;
+		border: 1px solid var(--color-accent-alt);
+		color: var(--color-fg);
+		background-color: var(--color-bg);
+	}
+
+	.book-dialog::backdrop {
+		background-color: rgb(5 4 11 / 0.8);
+	}
+</style>
+
+<script>
+	import '../scripts/book-editor';
+</script>
